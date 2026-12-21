@@ -830,13 +830,18 @@ public abstract class AbstractEXIBodyEncoder extends AbstractEXIBodyCoder
 		// write xsi:type value "content" as qname
 		QNameContext qncType;
 		if (preserveLexicalValues) {
-			// Note: IF xsi:type values are encoded as String, prefixes need to
-			// be preserved as well!
-			if (qnamePrefix.length() > 0 && !preservePrefix) {
+			// Note: IF xsi:type values are encoded as String, the reader
+			// resolves the name with the namespace declarations in the stream.
+			// Without Preserve.prefixes (and in strict streams) there are none,
+			// so it can resolve only an unprefixed name in no namespace: a
+			// name it would resolve to another type is refused.
+			if (!preservePrefix
+					&& (qnamePrefix.length() > 0 || !Constants.XML_NULL_NS_URI
+							.equals(qnameURI))) {
 				throw new EXIException(
 						"[EXI] xsi:type='"
 								+ type
-								+ "' not encodable. Preserve lexicalValues requires prefixes preserved as well!");
+								+ "' not encodable. Preserve lexicalValues requires prefixes preserved as well for a type in a namespace!");
 			}
 
 			// as string
@@ -888,12 +893,9 @@ public abstract class AbstractEXIBodyEncoder extends AbstractEXIBodyCoder
 
 			if (validNil) { // booleanDatatype.isValid(nil)) {
 
-				// Note: in some cases we can simply skip the xsi:nil event
-				if (!preserveLexicalValues && !validNilValue // !booleanDatatype.getBoolean()
-						&& !this.encodingOptions
-								.isOptionEnabled(EncodingOptions.INCLUDE_INSIGNIFICANT_XSI_NIL)) {
-					return;
-				}
+				// xsi:nil="false" is an attribute of the document like any
+				// other: EXI 1.0 does not allow leaving it out, and Canonical
+				// EXI (4.4) prohibits pruning it.
 
 				// schema-valid boolean
 				int ec2 = fidelityOptions.get2ndLevelEventCode(

@@ -154,22 +154,11 @@ public class FidelityOptions {
 			throws UnsupportedOption {
 		if (key.equals(FEATURE_STRICT)) {
 			if (decision) {
-				// no other features allowed
+				// EXI 1.0 (5.4): no other features allowed
 				// (LEXICAL_VALUE is an exception)
-				boolean prevContainedLexVal = options
-						.contains(FEATURE_LEXICAL_VALUE);
-
-				options.clear();
-				isComment = false;
-				isPI = false;
-				isDTD = false;
-				isPrefix = false;
-				isLexicalValue = false;
-				isSC = false;
-
-				if (prevContainedLexVal) {
-					options.add(FEATURE_LEXICAL_VALUE);
-					isLexicalValue = true;
+				if (isComment || isPI || isDTD || isPrefix || isSC) {
+					throw new UnsupportedOption(
+							"Strict does not allow Preserve.comments, pis, dtd, prefixes or selfContained.");
 				}
 				options.add(FEATURE_STRICT);
 
@@ -194,11 +183,9 @@ public class FidelityOptions {
 				|| key.equals(FEATURE_SC)) {
 			if (decision) {
 				if (isStrict()) {
-					options.remove(FEATURE_STRICT);
-					this.isStrict = false;
-					// TODO inform user that STRICT mode is de-activated
-					// throw new UnsupportedOption(
-					// "StrictMode is exclusive and does not allow any other option.");
+					// EXI 1.0 (5.4)
+					throw new UnsupportedOption("Strict does not allow " + key
+							+ ".");
 				}
 				options.add(key);
 				if (key.equals(FEATURE_COMMENT)) {

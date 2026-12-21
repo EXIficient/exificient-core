@@ -610,9 +610,11 @@ public class DefaultEXIFactory implements EXIFactory {
 			} else {
 				boolean doNormalize = this.getEncodingOptions()
 						.isOptionEnabled(EncodingOptions.UTC_TIME);
+				boolean canonical = this.getEncodingOptions()
+						.isOptionEnabled(EncodingOptions.CANONICAL_EXI);
 				typeEncoder = new TypedTypeEncoder(dtrMapTypes,
 						dtrMapRepresentations, dtrMapRepresentationsDatatype,
-						doNormalize);
+						doNormalize, canonical);
 			}
 
 		} else {

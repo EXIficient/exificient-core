@@ -66,13 +66,14 @@ public class TypedTypeEncoder extends AbstractTypeEncoder {
 
 	public Datatype lastDatatype;
 	protected final boolean doNormalize;
+	protected final boolean canonical;
 
 	public TypedTypeEncoder() throws EXIException {
 		this(false);
 	}
 
 	public TypedTypeEncoder(boolean doNormalize) throws EXIException {
-		this(null, null, null);
+		this(null, null, null, doNormalize);
 	}
 
 	public TypedTypeEncoder(QName[] dtrMapTypes, QName[] dtrMapRepresentations,
@@ -85,8 +86,23 @@ public class TypedTypeEncoder extends AbstractTypeEncoder {
 	public TypedTypeEncoder(QName[] dtrMapTypes, QName[] dtrMapRepresentations,
 			Map<QName, Datatype> dtrMapRepresentationsDatatype,
 			boolean doNormalize) throws EXIException {
+		this(dtrMapTypes, dtrMapRepresentations, dtrMapRepresentationsDatatype,
+				doNormalize, false);
+	}
+
+	/**
+	 * @param doNormalize
+	 *            Canonical EXI utcTime: date-time values are written in UTC
+	 * @param canonical
+	 *            Canonical EXI: hour 24 is written as 00:00:00 of the next day
+	 *            (C14N 4.5.5). Other streams keep the value as given.
+	 */
+	public TypedTypeEncoder(QName[] dtrMapTypes, QName[] dtrMapRepresentations,
+			Map<QName, Datatype> dtrMapRepresentationsDatatype,
+			boolean doNormalize, boolean canonical) throws EXIException {
 		super(dtrMapTypes, dtrMapRepresentations, dtrMapRepresentationsDatatype);
 		this.doNormalize = doNormalize;
+		this.canonical = canonical;
 	}
 
 	protected byte[] lastBytes;
@@ -326,7 +342,11 @@ public class TypedTypeEncoder extends AbstractTypeEncoder {
 			// see
 			// https://www.w3.org/TR/2004/REC-xmlschema-2-20041028/#dateTime-canonical-representation
 			if (lastDatetime != null) {
-				lastDatetime = lastDatetime.normalize();
+				if (doNormalize) {
+					lastDatetime = lastDatetime.normalize();
+				} else {
+					lastDatetime = lastDatetime.withoutHour24();
+				}
 			}
 			break;
 		case LIST:
@@ -345,7 +365,7 @@ public class TypedTypeEncoder extends AbstractTypeEncoder {
 
 	public void writeValue(QNameContext qnContext, EncoderChannel valueChannel,
 			StringEncoder stringEncoder) throws IOException {
-		if (doNormalize) {
+		if (doNormalize || canonical) {
 			normalize(lastDatatype);
 			// lastDatatype.normalize();
 		}
