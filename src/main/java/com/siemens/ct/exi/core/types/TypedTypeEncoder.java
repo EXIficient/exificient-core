@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2007-2018 Siemens AG
+ * Copyright (c) 2007-2026 Siemens AG
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -329,17 +329,8 @@ public class TypedTypeEncoder extends AbstractTypeEncoder {
 				lastDatetime = lastDatetime.normalize();
 			}
 			break;
-		case LIST:
-			if (lastListValues != null) {
-				Datatype dt = lastListValues.getListDatatype();
-				for (Value v : lastListValues.toValues()) {
-					isValid(dt, v);
-					normalize(dt);
-				}
-			}
-			break;
 		default:
-			/* do nothing */
+			/* do nothing: writeValue normalizes each item of a list */
 		}
 	}
 
