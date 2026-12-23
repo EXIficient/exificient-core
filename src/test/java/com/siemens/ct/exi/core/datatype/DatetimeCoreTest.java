@@ -612,9 +612,15 @@ public class DatetimeCoreTest extends AbstractCoreTestCase {
 		assertTrue(datetime1 != null);
 		assertTrue(datetime2 != null);
 
-		// canonical EXI without utcTime normalization
-		assertTrue(datetime1.time == 0);
-		assertTrue(datetime1.monthDay == (8 * 32) + 11 + 1); // Month * 32 + Day
+		// EXI 1.0 allows hour 24: the value is kept as given
+		assertTrue(datetime1.time == 24 * 64 * 64);
+		assertTrue(datetime1.monthDay == (8 * 32) + 11); // Month * 32 + Day
+
+		// canonical EXI without utcTime normalization: the next day
+		DateTimeValue datetime1Canonical = datetime1.withoutHour24();
+		assertTrue(datetime1Canonical.time == 0);
+		assertTrue(datetime1Canonical.monthDay == (8 * 32) + 11 + 1);
+		assertTrue(datetime1Canonical.timezone == datetime1.timezone);
 
 		DateTimeValue datetime1Norm = datetime1.normalize();
 		DateTimeValue datetime2Norm = datetime2.normalize();
@@ -623,6 +629,47 @@ public class DatetimeCoreTest extends AbstractCoreTestCase {
 		assertTrue(datetime2.equals(datetime1Norm));
 		assertTrue(datetime2Norm.equals(datetime1Norm));
 		assertTrue(datetime1.equals(datetime2Norm));
+	}
+
+	public void testDatetimeHour24EndOfMonth() throws IOException {
+		DateTimeType type = DateTimeType.dateTime;
+		assertEquals("2026-02-01T00:00:00",
+				DateTimeValue.parse("2026-01-31T24:00:00", type)
+						.withoutHour24().toString());
+		assertEquals("2027-01-01T00:00:00Z",
+				DateTimeValue.parse("2026-12-31T24:00:00Z", type)
+						.withoutHour24().toString());
+		assertEquals("2024-02-29T00:00:00",
+				DateTimeValue.parse("2024-02-28T24:00:00", type)
+						.withoutHour24().toString());
+		assertEquals("00:00:00+01:00",
+				DateTimeValue.parse("24:00:00+01:00", DateTimeType.time)
+						.withoutHour24().toString());
+		// only 24:00:00 is the next midnight
+		assertEquals("2026-01-31T12:00:00",
+				DateTimeValue.parse("2026-01-31T12:00:00", type)
+						.withoutHour24().toString());
+	}
+
+	public void testDatetimeNormalizeDates() throws IOException {
+		// the day before January 1st is December 31st
+		assertEquals("2025-12-31Z",
+				DateTimeValue.parse("2026-01-01+14:00", DateTimeType.date)
+						.normalize().toString());
+		assertEquals("2026-02-28Z",
+				DateTimeValue.parse("2026-03-01+05:00", DateTimeType.date)
+						.normalize().toString());
+		// a day of no particular month is kept as it is
+		assertEquals("---01+05:00",
+				DateTimeValue.parse("---01+05:00", DateTimeType.gDay)
+						.normalize().toString());
+		assertEquals("---30",
+				DateTimeValue.parse("---30", DateTimeType.gDay).normalize()
+						.toString());
+		// the last day of the month before is 31
+		DateTimeValue gMonth = DateTimeValue.parse("--01+05:00",
+				DateTimeType.gMonth).normalize();
+		assertEquals(12 * 32 + 31, gMonth.monthDay);
 	}
 
 	public void testDatetimeNormalize1() throws IOException {
