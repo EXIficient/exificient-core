@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2007-2018 Siemens AG
+ * Copyright (c) 2007-2026 Siemens AG
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -361,6 +361,31 @@ public class ListCoreTest extends AbstractCoreTestCase {
 				"  1e4 -10000 5.234e-2 \n 11.22 \t\t 4 \r\n999  ")));
 
 		assertFalse(typeEncoder.isValid(dt, new StringValue("bla")));
+	}
+
+	public void testListUtcTimeInteger() throws IOException, EXIException {
+		ListDatatype ldt = new ListDatatype(new IntegerDatatype(null), null);
+		assertUtcTimeList(ldt, "1 2 3", "1 2 3");
+	}
+
+	public void testListUtcTimeDateTime() throws IOException, EXIException {
+		ListDatatype ldt = new ListDatatype(new DatetimeDatatype(
+				DateTimeType.dateTime, null), null);
+		assertUtcTimeList(ldt,
+				"2026-06-15T12:00:00+02:00 2026-06-15T12:00:00Z",
+				"2026-06-15T10:00:00Z 2026-06-15T12:00:00Z");
+	}
+
+	private void assertUtcTimeList(ListDatatype ldt, String value,
+			String expected) throws IOException, EXIException {
+		TypeEncoder typeEncoder = new TypedTypeEncoder(null, null, null, true);
+		EncoderChannel bitEC = getBitEncoder();
+		assertTrue(typeEncoder.isValid(ldt, new StringValue(value)));
+		typeEncoder.writeValue(null, bitEC, null);
+		bitEC.flush();
+		Value decoded = new TypedTypeDecoder().readValue(ldt, null,
+				getBitDecoder(), null);
+		assertEquals(expected, decoded.toString().trim());
 	}
 
 }

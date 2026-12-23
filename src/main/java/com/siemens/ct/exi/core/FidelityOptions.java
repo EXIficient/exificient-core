@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2007-2018 Siemens AG
+ * Copyright (c) 2007-2026 Siemens AG
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -355,7 +355,7 @@ public class FidelityOptions {
 				if (sifst.isTypeCastable()) {
 					if (ec2 == 0) {
 						eventType = EventType.ATTRIBUTE_XSI_TYPE;
-					} else if (ec2 == 1) {
+					} else if (ec2 == 1 && sifst.isNillable()) {
 						eventType = EventType.ATTRIBUTE_XSI_NIL;
 					}
 				} else if (sifst.isNillable() && ec2 == 0) {
@@ -554,7 +554,8 @@ public class FidelityOptions {
 				if (sifst.isTypeCastable()) {
 					if (eventType == EventType.ATTRIBUTE_XSI_TYPE) {
 						ec2 = 0;
-					} else if (eventType == EventType.ATTRIBUTE_XSI_NIL) {
+					} else if (sifst.isNillable()
+							&& eventType == EventType.ATTRIBUTE_XSI_NIL) {
 						ec2 = 1;
 					}
 				} else if (sifst.isNillable()
