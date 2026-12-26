@@ -23,8 +23,6 @@
 
 package com.siemens.ct.exi.core.datatype.charset;
 
-import com.siemens.ct.exi.core.util.xml.XMLWhitespace;
-
 /**
  * Built-In Restricted Character Set for xsd:base64Binary
  * http://www.w3.org/TR/exi/#builtInRestrictedStrings
@@ -42,26 +40,17 @@ public class XSDBase64CharacterSet extends AbstractRestrictedCharacterSet {
 	public XSDBase64CharacterSet() {
 		super();
 		// #x9, #xA, #xD, #x20
-		addValue(XMLWhitespace.WS_TAB);
-		addValue(XMLWhitespace.WS_NL);
-		addValue(XMLWhitespace.WS_CR);
-		addValue(XMLWhitespace.WS_SPACE);
+		addWhitespace();
 		// +, /
 		addValue('+');
 		addValue('/');
 		// [0-9]
-		for (int i = '0'; i <= '9'; i++) {
-			addValue((char) i);
-		}
+		addRange('0', '9');
 		// =
 		addValue('=');
 		// [A-Z]
-		for (int i = 'A'; i <= 'Z'; i++) {
-			addValue((char) i);
-		}
+		addRange('A', 'Z');
 		// [a-z]
-		for (int i = 'a'; i <= 'z'; i++) {
-			addValue((char) i);
-		}
+		addRange('a', 'z');
 	}
 }
