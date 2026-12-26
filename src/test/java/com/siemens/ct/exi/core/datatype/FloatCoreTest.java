@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2007-2018 Siemens AG
+ * Copyright (c) 2007-2026 Siemens AG
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -23,10 +23,14 @@
 
 package com.siemens.ct.exi.core.datatype;
 
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.math.BigDecimal;
 
 import com.siemens.ct.exi.core.Constants;
+import com.siemens.ct.exi.core.io.channel.ByteDecoderChannel;
+import com.siemens.ct.exi.core.io.channel.ByteEncoderChannel;
 import com.siemens.ct.exi.core.io.channel.EncoderChannel;
 import com.siemens.ct.exi.core.values.FloatValue;
 import com.siemens.ct.exi.core.values.IntegerValue;
@@ -872,6 +876,58 @@ public class FloatCoreTest extends AbstractCoreTestCase {
 		FloatValue f2 = FloatValue.parse(s2);
 
 		assertFalse(f1.equals(f2));
+	}
+
+	public void testFloatParseOverflow() throws IOException {
+		assertNull(FloatValue.parse("9223372036854775808"));
+		assertNull(FloatValue.parse("-9223372036854775809"));
+		// 2^64 and above
+		assertNull(FloatValue.parse("18446744073709551616"));
+		assertNull(FloatValue.parse("18446744073709551617"));
+		assertNull(FloatValue.parse("99999999999999999999"));
+		assertNull(FloatValue.parse("1E18446744073709551617"));
+
+		assertEquals(IntegerValue.valueOf(Long.MAX_VALUE),
+				FloatValue.parse("9223372036854775807").getMantissa());
+		assertEquals(IntegerValue.valueOf(Long.MIN_VALUE),
+				FloatValue.parse("-9223372036854775808").getMantissa());
+	}
+
+	public void testFloatDecodeOutOfRange() throws IOException {
+		assertFloatNotDecodable("18446744073709551616", "0"); // 2^64
+		assertFloatNotDecodable("18446744073709551626", "0");
+		assertFloatNotDecodable("9223372036854775808", "0"); // 2^63
+		assertFloatNotDecodable("1", "16384");
+		assertFloatNotDecodable("1", "-16385");
+		assertFloatNotDecodable("1", "4294967296"); // 2^32
+
+		assertEquals(new FloatValue(Long.MIN_VALUE, 16383),
+				decodeFloat("-9223372036854775808", "16383"));
+		assertEquals(FloatValue.parse("INF"), decodeFloat("1", "-16384"));
+
+		// a trailing zero stays when the exponent has no room for it
+		FloatValue max = FloatValue.parse("10E16383");
+		assertEquals(max, decodeFloat(max.getMantissa().toString(), max
+				.getExponent().toString()));
+	}
+
+	private static void assertFloatNotDecodable(String mantissa, String exponent) {
+		try {
+			fail("decoded as " + decodeFloat(mantissa, exponent));
+		} catch (IOException e) {
+			// expected
+		}
+	}
+
+	private static FloatValue decodeFloat(String mantissa, String exponent)
+			throws IOException {
+		ByteArrayOutputStream baos = new ByteArrayOutputStream();
+		EncoderChannel ec = new ByteEncoderChannel(baos);
+		ec.encodeIntegerValue(IntegerValue.parse(mantissa));
+		ec.encodeIntegerValue(IntegerValue.parse(exponent));
+		ec.flush();
+		return new ByteDecoderChannel(new ByteArrayInputStream(
+				baos.toByteArray())).decodeFloatValue();
 	}
 
 }
