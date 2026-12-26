@@ -145,133 +145,31 @@ public class IntegerValue extends AbstractValue implements
 		if (val._equals(ZERO)) {
 			return this;
 		}
-
-		IntegerValue iv;
-
-		switch (iValType) {
-		case INT:
-			switch (val.iValType) {
-			case INT:
-				iv = new IntegerValue(this.ival + val.ival);
-				break;
-			case LONG:
-				iv = IntegerValue.valueOf(this.ival + val.lval);
-				break;
-			case BIG:
-				iv = IntegerValue.valueOf(BigInteger.valueOf(this.ival).add(
-						val.bval));
-				break;
-			default:
-				iv = null;
-				break;
+		if (iValType != IntegerValueType.BIG
+				&& val.iValType != IntegerValueType.BIG) {
+			try {
+				return valueOf(Math.addExact(longValue(), val.longValue()));
+			} catch (ArithmeticException e) {
+				// does not fit into long
 			}
-			break;
-		case LONG:
-			switch (val.iValType) {
-			case INT:
-				iv = new IntegerValue(this.lval + val.ival);
-				break;
-			case LONG:
-				iv = IntegerValue.valueOf(this.lval + val.lval);
-				break;
-			case BIG:
-				iv = IntegerValue.valueOf(BigInteger.valueOf(this.lval).add(
-						val.bval));
-				break;
-			default:
-				iv = null;
-				break;
-			}
-			break;
-		case BIG:
-			switch (val.iValType) {
-			case INT:
-				iv = new IntegerValue(this.bval.add(BigInteger
-						.valueOf(val.ival)));
-				break;
-			case LONG:
-				iv = IntegerValue.valueOf(this.bval.add(BigInteger
-						.valueOf(val.lval)));
-				break;
-			case BIG:
-				iv = IntegerValue.valueOf(this.bval.add(val.bval));
-				break;
-			default:
-				iv = null;
-				break;
-			}
-			break;
-		default:
-			throw new RuntimeException("Unsupported Integer Type " + valueType);
 		}
-
-		return iv;
+		return valueOf(bigIntegerValue().add(val.bigIntegerValue()));
 	}
 
 	public IntegerValue subtract(IntegerValue val) {
 		if (val._equals(ZERO)) {
 			return this;
 		}
-
-		IntegerValue iv;
-
-		switch (iValType) {
-		case INT:
-			switch (val.iValType) {
-			case INT:
-				iv = new IntegerValue(this.ival - val.ival);
-				break;
-			case LONG:
-				iv = IntegerValue.valueOf(this.ival - val.lval);
-				break;
-			case BIG:
-				iv = IntegerValue.valueOf(BigInteger.valueOf(this.ival)
-						.subtract(val.bval));
-				break;
-			default:
-				iv = null;
-				break;
+		if (iValType != IntegerValueType.BIG
+				&& val.iValType != IntegerValueType.BIG) {
+			try {
+				return valueOf(Math.subtractExact(longValue(),
+						val.longValue()));
+			} catch (ArithmeticException e) {
+				// does not fit into long
 			}
-			break;
-		case LONG:
-			switch (val.iValType) {
-			case INT:
-				iv = new IntegerValue(this.lval - val.ival);
-				break;
-			case LONG:
-				iv = IntegerValue.valueOf(this.lval - val.lval);
-				break;
-			case BIG:
-				iv = IntegerValue.valueOf(BigInteger.valueOf(this.lval)
-						.subtract(val.bval));
-				break;
-			default:
-				iv = null;
-				break;
-			}
-			break;
-		case BIG:
-			switch (val.iValType) {
-			case INT:
-				iv = new IntegerValue(this.bval.subtract(BigInteger
-						.valueOf(val.ival)));
-				break;
-			case LONG:
-				iv = IntegerValue.valueOf(this.bval.subtract(BigInteger
-						.valueOf(val.lval)));
-				break;
-			case BIG:
-				iv = IntegerValue.valueOf(this.bval.subtract(val.bval));
-				break;
-			default:
-				iv = null;
-				break;
-			}
-			break;
-		default:
-			throw new RuntimeException("Unsupported Integer Type " + valueType);
 		}
-		return iv;
+		return valueOf(bigIntegerValue().subtract(val.bigIntegerValue()));
 	}
 
 	public static IntegerValue valueOf(int ival) {

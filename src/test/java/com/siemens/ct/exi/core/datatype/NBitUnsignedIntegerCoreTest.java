@@ -268,6 +268,26 @@ public class NBitUnsignedIntegerCoreTest extends AbstractCoreTestCase {
 		assertTrue(sValue + " != " + sDecoded, sDecoded.equals(sValue));
 	}
 
+	public void testNBitUnsignedIntegerAboveIntRange() throws IOException,
+			EXIException {
+		// lower bound fits into an int, upper bound does not
+		Datatype datatype = new NBitUnsignedIntegerDatatype(
+				IntegerValue.valueOf(2147483000),
+				IntegerValue.valueOf(2147484000L), null);
+		StringValue sValue = new StringValue("2147483700");
+		TypeEncoder typeEncoder = new TypedTypeEncoder();
+		TypeDecoder typeDecoder = new TypedTypeDecoder();
+
+		assertTrue(typeEncoder.isValid(datatype, sValue));
+		EncoderChannel bitEC = getBitEncoder();
+		typeEncoder.writeValue(null, bitEC, null);
+		bitEC.flush();
+
+		assertEquals("2147483700",
+				typeDecoder.readValue(datatype, null, getBitDecoder(), null)
+						.toString());
+	}
+
 	public void testNBitUnsignedIntegerFacet3() throws IOException,
 			EXIException {
 		// String schemaAsString =
