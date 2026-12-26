@@ -36,6 +36,7 @@ import junit.framework.TestCase;
 import org.xml.sax.SAXException;
 
 import com.siemens.ct.exi.core.CodingMode;
+import com.siemens.ct.exi.core.Constants;
 import com.siemens.ct.exi.core.EXIBodyDecoder;
 import com.siemens.ct.exi.core.EXIBodyEncoder;
 import com.siemens.ct.exi.core.EXIFactory;
@@ -47,6 +48,7 @@ import com.siemens.ct.exi.core.context.QNameContext;
 import com.siemens.ct.exi.core.exceptions.EXIException;
 import com.siemens.ct.exi.core.grammars.event.EventType;
 import com.siemens.ct.exi.core.helpers.DefaultEXIFactory;
+import com.siemens.ct.exi.core.values.QNameValue;
 import com.siemens.ct.exi.core.values.StringValue;
 import com.siemens.ct.exi.core.values.Value;
 
@@ -1041,6 +1043,109 @@ public class SchemaLessCoreTest extends TestCase {
 		bodyDecoder.decodeEndElement();
 		assertTrue(bodyDecoder.next() == EventType.END_DOCUMENT);
 		bodyDecoder.decodeEndDocument();
+	}
+
+	public void testXsiTypeSecondPrefix() throws IOException, EXIException {
+		for (CodingMode mode : CodingMode.values()) {
+			for (boolean first : new boolean[] { true, false }) {
+				assertXsiTypePrefix(mode, first);
+			}
+		}
+	}
+
+	/**
+	 * Two elements el with an xsi:type attribute, the second one coded with the
+	 * learned grammar. The prefix i is declared on the root element or on the
+	 * second el.
+	 */
+	private static void assertXsiTypePrefix(CodingMode mode, boolean onRoot)
+			throws IOException, EXIException {
+		final String xsi = Constants.XML_SCHEMA_INSTANCE_NS_URI;
+		EXIFactory factory = DefaultEXIFactory.newInstance();
+		FidelityOptions fidelity = FidelityOptions.createDefault();
+		fidelity.setFidelity(FidelityOptions.FEATURE_PREFIX, true);
+		factory.setFidelityOptions(fidelity);
+		factory.setCodingMode(mode);
+
+		String[] prefixes = { onRoot ? "i" : "xsi", "i" };
+
+		ByteArrayOutputStream baos = new ByteArrayOutputStream();
+		EXIBodyEncoder encoder = factory.createEXIBodyEncoder();
+		encoder.setOutputStream(baos);
+		encoder.encodeStartDocument();
+		encoder.encodeStartElement("", "root", "");
+		if (onRoot) {
+			encoder.encodeNamespaceDeclaration(xsi, "i");
+		}
+		for (int i = 0; i < prefixes.length; i++) {
+			encoder.encodeStartElement("", "el", "");
+			if (!onRoot && i == 1) {
+				encoder.encodeNamespaceDeclaration(xsi, "i");
+			}
+			encoder.encodeAttributeXsiType(new QNameValue("", "c" + i, ""),
+					prefixes[i]);
+			encoder.encodeCharacters(new StringValue("text" + i));
+			encoder.encodeEndElement();
+		}
+		encoder.encodeEndElement();
+		encoder.encodeEndDocument();
+		encoder.flush();
+
+		String expected = onRoot ? "<root ns:i <el i:type=c0 text0 > <el i:type=c1 text1 > > "
+				: "<root <el xsi:type=c0 text0 > <el ns:i i:type=c1 text1 > > ";
+		EXIBodyDecoder decoder = factory.createEXIBodyDecoder();
+		decoder.setInputStream(new ByteArrayInputStream(baos.toByteArray()));
+		assertEquals(mode + ", " + onRoot, expected, events(decoder));
+	}
+
+	private static String events(EXIBodyDecoder decoder) throws IOException,
+			EXIException {
+		StringBuilder sb = new StringBuilder();
+		for (EventType event = decoder.next(); event != EventType.END_DOCUMENT; event = decoder
+				.next()) {
+			switch (event) {
+			case START_DOCUMENT:
+				decoder.decodeStartDocument();
+				break;
+			case START_ELEMENT:
+			case START_ELEMENT_GENERIC:
+			case START_ELEMENT_GENERIC_UNDECLARED:
+				sb.append('<').append(decoder.decodeStartElement().getLocalName());
+				break;
+			case NAMESPACE_DECLARATION:
+				sb.append("ns:").append(decoder.decodeNamespaceDeclaration().prefix);
+				break;
+			case ATTRIBUTE_XSI_TYPE:
+				sb.append(decoder.decodeAttributeXsiType().getLocalName());
+				sb.insert(sb.lastIndexOf("type"), decoder.getAttributePrefix() + ":");
+				sb.append('=').append(decoder.getAttributeValue());
+				break;
+			case ATTRIBUTE:
+			case ATTRIBUTE_GENERIC:
+			case ATTRIBUTE_GENERIC_UNDECLARED:
+				sb.append(decoder.decodeAttribute().getLocalName());
+				sb.insert(sb.lastIndexOf("type"), decoder.getAttributePrefix() + ":");
+				sb.append('=').append(decoder.getAttributeValue());
+				break;
+			case CHARACTERS:
+			case CHARACTERS_GENERIC:
+			case CHARACTERS_GENERIC_UNDECLARED:
+				sb.append(decoder.decodeCharacters());
+				break;
+			case END_ELEMENT:
+			case END_ELEMENT_UNDECLARED:
+				decoder.decodeEndElement();
+				sb.append('>');
+				break;
+			default:
+				fail("unexpected event " + event);
+			}
+			if (event != EventType.START_DOCUMENT) {
+				sb.append(' ');
+			}
+		}
+		decoder.decodeEndDocument();
+		return sb.toString();
 	}
 
 }

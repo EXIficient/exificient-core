@@ -777,6 +777,10 @@ public abstract class AbstractEXIBodyEncoder extends AbstractEXIBodyCoder
 
 			if (ei != null) {
 				encode1stLevelEventCode(ei.getEventCode());
+				// prefix
+				if (this.preservePrefix) {
+					encodeQNamePrefix(getXsiTypeContext(), pfx, channel);
+				}
 			} else {
 				// try generic attribute
 				if (!force2ndLevelProduction) {
