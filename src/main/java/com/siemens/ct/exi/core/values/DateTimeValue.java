@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2007-2018 Siemens AG
+ * Copyright (c) 2007-2026 Siemens AG
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -1006,8 +1006,8 @@ public class DateTimeValue extends AbstractValue {
 		// modulo(Y, 4) = 0)
 		// 28 Otherwise
 
-		if (month == 1 || month == 3 || month == 7 || month == 8 || month == 10
-				|| month == 12) {
+		if (month == 1 || month == 3 || month == 5 || month == 7 || month == 8
+				|| month == 10 || month == 12) {
 			return 31;
 		} else if (month == 4 || month == 6 || month == 9 || month == 11) {
 			return 30;

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2007-2018 Siemens AG
+ * Copyright (c) 2007-2026 Siemens AG
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -768,6 +768,19 @@ public class DatetimeCoreTest extends AbstractCoreTestCase {
 		DateTimeType type = DateTimeType.time;
 		DateTimeValue datetime = DateTimeValue.parse(s, type);
 		assertFalse(datetime != null);
+	}
+
+	public void testDatetimeNormalizeMay() throws IOException {
+		// May has 31 days
+		DateTimeType type = DateTimeType.dateTime;
+		assertEquals("2012-05-31T12:00:00Z",
+				DateTimeValue.parse("2012-05-31T12:00:00Z", type).normalize()
+						.toString());
+		assertEquals("2012-05-31T23:00:00Z",
+				DateTimeValue.parse("2012-06-01T00:00:00+01:00", type)
+						.normalize().toString());
+		assertFalse(DateTimeValue.parse("2012-05-29", DateTimeType.date)
+				.equals(DateTimeValue.parse("2012-05-31", DateTimeType.date)));
 	}
 
 }
