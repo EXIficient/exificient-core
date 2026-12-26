@@ -53,20 +53,20 @@ public class GrammarUriContext extends AbstractUriContext {
 		super(namespaceUriID, namespaceUri);
 		this.grammarQNames = grammarQNames;
 		this.grammarPrefixes = grammarPrefixes;
+		this.defaultPrefix = defaultPrefix(namespaceUriID);
+	}
 
+	static String defaultPrefix(int namespaceUriID) {
 		switch (namespaceUriID) {
 		case 0:
 			// "" [empty string]
-			this.defaultPrefix = "";
-			break;
+			return "";
 		case 1:
-			this.defaultPrefix = "xml";
-			break;
+			return "xml";
 		case 2:
-			this.defaultPrefix = "xsi";
-			break;
+			return "xsi";
 		default:
-			this.defaultPrefix = "ns" + namespaceUriID;
+			return "ns" + namespaceUriID;
 		}
 	}
 

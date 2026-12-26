@@ -83,27 +83,9 @@ public class QNameContext {
 		this.namespaceUriID = namespaceUriID;
 		this.localNameID = localNameID;
 		this.qName = qName;
-		switch (namespaceUriID) {
-		case 0:
-			// "" [empty string]
-			this.defaultPrefix = "";
-			this.defaultQNameAsString = this.qName.getLocalPart();
-			break;
-		case 1:
-			this.defaultPrefix = "xml";
-			this.defaultQNameAsString = defaultPrefix + ":"
-					+ this.qName.getLocalPart();
-			break;
-		case 2:
-			this.defaultPrefix = "xsi";
-			this.defaultQNameAsString = defaultPrefix + ":"
-					+ this.qName.getLocalPart();
-			break;
-		default:
-			this.defaultPrefix = "ns" + namespaceUriID;
-			this.defaultQNameAsString = defaultPrefix + ":"
-					+ this.qName.getLocalPart();
-		}
+		this.defaultPrefix = GrammarUriContext.defaultPrefix(namespaceUriID);
+		this.defaultQNameAsString = defaultPrefix.isEmpty() ? qName
+				.getLocalPart() : defaultPrefix + ":" + qName.getLocalPart();
 	}
 
 	public QName getQName() {
