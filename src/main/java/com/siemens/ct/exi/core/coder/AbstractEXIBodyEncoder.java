@@ -893,9 +893,16 @@ public abstract class AbstractEXIBodyEncoder extends AbstractEXIBodyCoder
 
 			if (validNil) { // booleanDatatype.isValid(nil)) {
 
-				// xsi:nil="false" is an attribute of the document like any
-				// other: EXI 1.0 does not allow leaving it out, and Canonical
-				// EXI (4.4) prohibits pruning it.
+				// Note: xsi:nil="false" is left out by default. Canonical EXI
+				// (4.4) prohibits pruning it, and
+				// INCLUDE_INSIGNIFICANT_XSI_NIL keeps it in other streams.
+				if (!preserveLexicalValues && !validNilValue // !booleanDatatype.getBoolean()
+						&& !this.encodingOptions
+								.isOptionEnabled(EncodingOptions.INCLUDE_INSIGNIFICANT_XSI_NIL)
+						&& !this.encodingOptions
+								.isOptionEnabled(EncodingOptions.CANONICAL_EXI)) {
+					return;
+				}
 
 				// schema-valid boolean
 				int ec2 = fidelityOptions.get2ndLevelEventCode(

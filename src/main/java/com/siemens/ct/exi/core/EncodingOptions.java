@@ -60,11 +60,11 @@ public class EncodingOptions {
 	/**
 	 * Include Insignificant xsi:nil values e.g., xsi:nil="false"
 	 * 
-	 * @deprecated xsi:nil="false" is always written: EXI 1.0 does not allow
-	 *             leaving it out and Canonical EXI (4.4) prohibits it. The
-	 *             option is accepted and has no effect.
+	 * <p>
+	 * Note: with CANONICAL_EXI they are always included, because Canonical EXI
+	 * (4.4) prohibits pruning them.
+	 * </p>
 	 */
-	@Deprecated
 	public static final String INCLUDE_INSIGNIFICANT_XSI_NIL = "INCLUDE_INSIGNIFICANT_XSI_NIL";
 
 	/**
