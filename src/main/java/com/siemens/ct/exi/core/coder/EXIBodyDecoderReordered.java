@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2007-2018 Siemens AG
+ * Copyright (c) 2007-2026 Siemens AG
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -305,7 +305,7 @@ public class EXIBodyDecoderReordered extends AbstractEXIBodyDecoder {
 	protected void updateAttributeToXsiType() throws EXIException, IOException {
 		eventTypes.set(eventTypes.size() - 1, EventType.ATTRIBUTE_XSI_TYPE);
 		// value content
-		decodeAttributeXsiTypeStructure();
+		decodeAttributeXsiTypeContent();
 		xsiValues.add(attributeValue);
 		// prefix
 		xsiPrefixes.add(attributePrefix);
