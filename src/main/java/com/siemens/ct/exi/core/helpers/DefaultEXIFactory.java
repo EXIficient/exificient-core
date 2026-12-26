@@ -605,8 +605,8 @@ public class DefaultEXIFactory implements EXIFactory {
 
 			if (fidelityOptions
 					.isFidelityEnabled(FidelityOptions.FEATURE_LEXICAL_VALUE)) {
-				typeEncoder = new LexicalTypeEncoder(dtrMapTypes,
-						dtrMapRepresentations, dtrMapRepresentationsDatatype);
+				// the datatype representation map has no effect here
+				typeEncoder = new LexicalTypeEncoder();
 			} else {
 				boolean doNormalize = this.getEncodingOptions()
 						.isOptionEnabled(EncodingOptions.UTC_TIME);
@@ -645,8 +645,8 @@ public class DefaultEXIFactory implements EXIFactory {
 
 			if (fidelityOptions
 					.isFidelityEnabled(FidelityOptions.FEATURE_LEXICAL_VALUE)) {
-				typeDecoder = new LexicalTypeDecoder(dtrMapTypes,
-						dtrMapRepresentations, dtrMapRepresentationsDatatype);
+				// the datatype representation map has no effect here
+				typeDecoder = new LexicalTypeDecoder();
 			} else {
 				typeDecoder = new TypedTypeDecoder(dtrMapTypes,
 						dtrMapRepresentations, dtrMapRepresentationsDatatype);
