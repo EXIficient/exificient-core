@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2007-2018 Siemens AG
+ * Copyright (c) 2007-2026 Siemens AG
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -228,6 +228,16 @@ public class IntegerCoreTest extends AbstractCoreTestCase {
 			assertTrue(dec2.getIntegerValueType() == IntegerValueType.INT);
 			assertEquals(dec2.intValue(), i);
 		}
+	}
+
+	public void testIntegerBigCharactersOffset() throws IOException {
+		String s = "12345678901234567890";
+		IntegerValue iv = IntegerValue.parse(s);
+		char[] cbuffer = new char[iv.getCharactersLength() + 2];
+		cbuffer[0] = 'a';
+		cbuffer[1] = 'b';
+		iv.getCharacters(cbuffer, 2);
+		assertEquals("ab" + s, new String(cbuffer));
 	}
 
 }

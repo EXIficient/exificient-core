@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2007-2018 Siemens AG
+ * Copyright (c) 2007-2026 Siemens AG
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -408,7 +408,7 @@ public class IntegerValue extends AbstractValue implements
 			break;
 		case BIG:
 			String src = bval.toString();
-			src.getChars(0, src.length(), cbuffer, 0);
+			src.getChars(0, src.length(), cbuffer, offset);
 			break;
 		default:
 			// return null;
