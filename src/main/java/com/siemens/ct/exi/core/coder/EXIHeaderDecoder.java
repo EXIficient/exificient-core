@@ -323,47 +323,35 @@ public class EXIHeaderDecoder extends AbstractEXIHeader {
 		}
 	}
 
+	private static IntegerValue toIntegerValue(Value value, String localName)
+			throws EXIException {
+		if (value instanceof IntegerValue) {
+			return (IntegerValue) value;
+		}
+		throw new EXIException("[EXI-Header] Failure while processing "
+				+ localName);
+	}
+
+	private static int toInt(Value value, String localName)
+			throws EXIException {
+		IntegerValue iv = toIntegerValue(value, localName);
+		if (iv.getIntegerValueType() != IntegerValueType.INT) {
+			throw new EXIException("[EXI-Header] " + localName
+					+ " other than int not supported: " + iv);
+		}
+		return iv.intValue();
+	}
+
 	protected void handleCharacters(Value value, EXIFactory f)
 			throws EXIException {
 		String localName = lastSE.getLocalName();
 
 		if (VALUE_MAX_LENGTH.equals(localName)) {
-			if (value instanceof IntegerValue) {
-				IntegerValue iv = (IntegerValue) value;
-				f.setValueMaxLength(iv.intValue());
-			} else {
-				throw new EXIException("[EXI-Header] Failure while processing "
-						+ localName);
-			}
+			f.setValueMaxLength(toIntegerValue(value, localName).intValue());
 		} else if (VALUE_PARTITION_CAPACITY.equals(localName)) {
-			if (value instanceof IntegerValue) {
-				IntegerValue iv = (IntegerValue) value;
-				if (iv.getIntegerValueType() == IntegerValueType.INT) {
-					f.setValuePartitionCapacity(iv.intValue());
-				} else {
-					throw new EXIException(
-							"[EXI-Header] ValuePartitionCapacity other than int not supported: "
-									+ iv);
-				}
-
-			} else {
-				throw new EXIException("[EXI-Header] Failure while processing "
-						+ localName);
-			}
+			f.setValuePartitionCapacity(toInt(value, localName));
 		} else if (BLOCK_SIZE.equals(localName)) {
-			if (value instanceof IntegerValue) {
-				IntegerValue iv = (IntegerValue) value;
-				if (iv.getIntegerValueType() == IntegerValueType.INT) {
-					f.setBlockSize(iv.intValue());
-				} else {
-					throw new EXIException(
-							"[EXI-Header] BlockSize other than int not supported: "
-									+ iv);
-				}
-			} else {
-				throw new EXIException("[EXI-Header] Failure while processing "
-						+ localName);
-			}
+			f.setBlockSize(toInt(value, localName));
 		} else if (SCHEMA_ID.equals(localName)) {
 			if (f.getDecodingOptions().isOptionEnabled(
 					DecodingOptions.IGNORE_SCHEMA_ID)) {

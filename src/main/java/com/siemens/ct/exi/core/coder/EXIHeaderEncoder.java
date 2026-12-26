@@ -213,17 +213,13 @@ public class EXIHeaderEncoder extends AbstractEXIHeader {
 					 * byte
 					 */
 					if (isByte(f)) {
-						encoder.encodeStartElement(Constants.W3C_EXI_NS_URI,
-								BYTE, null);
-						encoder.encodeEndElement(); // byte
+						encodeEmptyElement(encoder, BYTE);
 					}
 					/*
 					 * pre-compress
 					 */
 					if (isPreCompress(f)) {
-						encoder.encodeStartElement(Constants.W3C_EXI_NS_URI,
-								PRE_COMPRESS, null);
-						encoder.encodeEndElement(); // pre-compress
+						encodeEmptyElement(encoder, PRE_COMPRESS);
 					}
 
 					encoder.encodeEndElement(); // alignment
@@ -233,34 +229,23 @@ public class EXIHeaderEncoder extends AbstractEXIHeader {
 				 * selfContained
 				 */
 				if (isSelfContained(f)) {
-					encoder.encodeStartElement(Constants.W3C_EXI_NS_URI,
-							SELF_CONTAINED, null);
-					encoder.encodeEndElement();
+					encodeEmptyElement(encoder, SELF_CONTAINED);
 				}
 
 				/*
 				 * valueMaxLength
 				 */
 				if (isValueMaxLength(f)) {
-					encoder.encodeStartElement(Constants.W3C_EXI_NS_URI,
-							VALUE_MAX_LENGTH, null);
-					// encoder.encodeCharacters(f.getValueMaxLength() + "");
-					encoder.encodeCharacters(IntegerValue.valueOf(f
-							.getValueMaxLength()));
-					encoder.encodeEndElement();
+					encodeIntegerElement(encoder, VALUE_MAX_LENGTH,
+							f.getValueMaxLength());
 				}
 
 				/*
 				 * valuePartitionCapacity
 				 */
 				if (isValuePartitionCapacity(f)) {
-					encoder.encodeStartElement(Constants.W3C_EXI_NS_URI,
-							VALUE_PARTITION_CAPACITY, null);
-					// encoder.encodeCharacters(f.getValuePartitionCapacity()+
-					// "");
-					encoder.encodeCharacters(IntegerValue.valueOf(f
-							.getValuePartitionCapacity()));
-					encoder.encodeEndElement();
+					encodeIntegerElement(encoder, VALUE_PARTITION_CAPACITY,
+							f.getValuePartitionCapacity());
 				}
 
 				/*
@@ -312,41 +297,31 @@ public class EXIHeaderEncoder extends AbstractEXIHeader {
 				 * dtd
 				 */
 				if (fo.isFidelityEnabled(FidelityOptions.FEATURE_DTD)) {
-					encoder.encodeStartElement(Constants.W3C_EXI_NS_URI, DTD,
-							null);
-					encoder.encodeEndElement();
+					encodeEmptyElement(encoder, DTD);
 				}
 				/*
 				 * prefixes
 				 */
 				if (fo.isFidelityEnabled(FidelityOptions.FEATURE_PREFIX)) {
-					encoder.encodeStartElement(Constants.W3C_EXI_NS_URI,
-							PREFIXES, null);
-					encoder.encodeEndElement();
+					encodeEmptyElement(encoder, PREFIXES);
 				}
 				/*
 				 * lexicalValues
 				 */
 				if (fo.isFidelityEnabled(FidelityOptions.FEATURE_LEXICAL_VALUE)) {
-					encoder.encodeStartElement(Constants.W3C_EXI_NS_URI,
-							LEXICAL_VALUES, null);
-					encoder.encodeEndElement();
+					encodeEmptyElement(encoder, LEXICAL_VALUES);
 				}
 				/*
 				 * comments
 				 */
 				if (fo.isFidelityEnabled(FidelityOptions.FEATURE_COMMENT)) {
-					encoder.encodeStartElement(Constants.W3C_EXI_NS_URI,
-							COMMENTS, null);
-					encoder.encodeEndElement();
+					encodeEmptyElement(encoder, COMMENTS);
 				}
 				/*
 				 * pis
 				 */
 				if (fo.isFidelityEnabled(FidelityOptions.FEATURE_PI)) {
-					encoder.encodeStartElement(Constants.W3C_EXI_NS_URI, PIS,
-							null);
-					encoder.encodeEndElement();
+					encodeEmptyElement(encoder, PIS);
 				}
 
 				encoder.encodeEndElement(); // preserve
@@ -356,12 +331,7 @@ public class EXIHeaderEncoder extends AbstractEXIHeader {
 			 * blockSize
 			 */
 			if (isBlockSize(f)) {
-				encoder.encodeStartElement(Constants.W3C_EXI_NS_URI,
-						BLOCK_SIZE, null);
-				// TODO typed fashion
-				// encoder.encodeCharacters(f.getBlockSize() + "");
-				encoder.encodeCharacters(IntegerValue.valueOf(f.getBlockSize()));
-				encoder.encodeEndElement();
+				encodeIntegerElement(encoder, BLOCK_SIZE, f.getBlockSize());
 			}
 
 			encoder.encodeEndElement(); // lesscommon
@@ -376,17 +346,13 @@ public class EXIHeaderEncoder extends AbstractEXIHeader {
 			 * compression
 			 */
 			if (isCompression(f)) {
-				encoder.encodeStartElement(Constants.W3C_EXI_NS_URI,
-						COMPRESSION, null);
-				encoder.encodeEndElement();
+				encodeEmptyElement(encoder, COMPRESSION);
 			}
 			/*
 			 * fragment
 			 */
 			if (isFragment(f)) {
-				encoder.encodeStartElement(Constants.W3C_EXI_NS_URI, FRAGMENT,
-						null);
-				encoder.encodeEndElement();
+				encodeEmptyElement(encoder, FRAGMENT);
 			}
 			/*
 			 * schemaId
@@ -443,12 +409,24 @@ public class EXIHeaderEncoder extends AbstractEXIHeader {
 		 * strict
 		 */
 		if (isStrict(f)) {
-			encoder.encodeStartElement(Constants.W3C_EXI_NS_URI, STRICT, null);
-			encoder.encodeEndElement();
+			encodeEmptyElement(encoder, STRICT);
 		}
 
 		encoder.encodeEndElement(); // header
 		encoder.encodeEndDocument();
+	}
+
+	private static void encodeEmptyElement(EXIBodyEncoderInOrder encoder,
+			String localName) throws EXIException, IOException {
+		encoder.encodeStartElement(Constants.W3C_EXI_NS_URI, localName, null);
+		encoder.encodeEndElement();
+	}
+
+	private static void encodeIntegerElement(EXIBodyEncoderInOrder encoder,
+			String localName, int value) throws EXIException, IOException {
+		encoder.encodeStartElement(Constants.W3C_EXI_NS_URI, localName, null);
+		encoder.encodeCharacters(IntegerValue.valueOf(value));
+		encoder.encodeEndElement();
 	}
 
 	protected boolean isLessCommon(EXIFactory f) {
