@@ -33,6 +33,7 @@ import com.siemens.ct.exi.core.EXIFactory;
 import com.siemens.ct.exi.core.EncodingOptions;
 import com.siemens.ct.exi.core.FidelityOptions;
 import com.siemens.ct.exi.core.container.NamespaceDeclaration;
+import com.siemens.ct.exi.core.util.sort.QNameSort;
 
 /**
  * 
@@ -298,20 +299,8 @@ public class AttributeListImpl implements AttributeList {
 
 	protected final boolean isGreaterAttribute(int attributeIndex, String uri,
 			String localName) {
-
-		int compLocalName = getAttributeLocalName(attributeIndex).compareTo(
-				localName);
-
-		if (compLocalName > 0) {
-			// localName is greater
-			return true;
-		} else if (compLocalName < 0) {
-			// localName is smaller
-			return false;
-		} else {
-			// localName's are equal
-			return (getAttributeURI(attributeIndex).compareTo(uri) > 0);
-		}
+		return QNameSort.compare(getAttributeURI(attributeIndex),
+				getAttributeLocalName(attributeIndex), uri, localName) > 0;
 	}
 
 	protected final boolean isGreaterNS(int nsIndex, String prefix) {
