@@ -100,17 +100,14 @@ public class LexicalTypeEncoder extends AbstractTypeEncoder {
 		String lastValueString = lastValue.toString();
 		switch (lastDatatype.getDatatypeID()) {
 		case exi_base64Binary:
-			isValid(rcsBase64Binary, lastValue);
 			writeRCSValue(rcsBase64Binary, qnContext, valueChannel,
 					stringEncoder, lastValueString);
 			break;
 		case exi_hexBinary:
-			isValid(rcsHexBinary, lastValue);
 			writeRCSValue(rcsHexBinary, qnContext, valueChannel, stringEncoder,
 					lastValueString);
 			break;
 		case exi_boolean:
-			isValid(rcsBoolean, lastValue);
 			writeRCSValue(rcsBoolean, qnContext, valueChannel, stringEncoder,
 					lastValueString);
 			break;
@@ -122,22 +119,18 @@ public class LexicalTypeEncoder extends AbstractTypeEncoder {
 		case exi_gMonthDay:
 		case exi_gDay:
 		case exi_gMonth:
-			isValid(rcsDateTime, lastValue);
 			writeRCSValue(rcsDateTime, qnContext, valueChannel, stringEncoder,
 					lastValueString);
 			break;
 		case exi_decimal:
-			isValid(rcsDecimal, lastValue);
 			writeRCSValue(rcsDecimal, qnContext, valueChannel, stringEncoder,
 					lastValueString);
 			break;
 		case exi_double:
-			isValid(rcsDouble, lastValue);
 			writeRCSValue(rcsDouble, qnContext, valueChannel, stringEncoder,
 					lastValueString);
 			break;
 		case exi_integer:
-			isValid(rcsInteger, lastValue);
 			writeRCSValue(rcsInteger, qnContext, valueChannel, stringEncoder,
 					lastValueString);
 			break;
