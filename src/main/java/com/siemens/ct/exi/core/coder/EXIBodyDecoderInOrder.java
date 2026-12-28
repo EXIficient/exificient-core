@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2007-2018 Siemens AG
+ * Copyright (c) 2007-2026 Siemens AG
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -194,7 +194,7 @@ public class EXIBodyDecoderInOrder extends AbstractEXIBodyDecoder {
 				.getNamespaceUriID()) {
 			int localNameID = attributeQNameContext.getLocalNameID();
 			if (localNameID == getXsiTypeContext().getLocalNameID()) {
-				decodeAttributeXsiTypeStructure();
+				decodeAttributeXsiTypeContent();
 			} else if (localNameID == getXsiTypeContext().getLocalNameID()
 					&& getCurrentGrammar().isSchemaInformed()) {
 				decodeAttributeXsiNilStructure();
@@ -219,7 +219,7 @@ public class EXIBodyDecoderInOrder extends AbstractEXIBodyDecoder {
 		case ATTRIBUTE:
 			Datatype dt = decodeAttributeStructure();
 			if (this.attributeQNameContext.equals(getXsiTypeContext())) {
-				decodeAttributeXsiTypeStructure();
+				decodeAttributeXsiTypeContent();
 			} else {
 				readAttributeContent(dt);
 			}

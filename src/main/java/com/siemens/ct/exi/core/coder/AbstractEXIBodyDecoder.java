@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2007-2018 Siemens AG
+ * Copyright (c) 2007-2026 Siemens AG
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -588,6 +588,15 @@ public abstract class AbstractEXIBodyDecoder extends AbstractEXIBodyCoder
 		// handle AT prefix
 		handleAttributePrefix(attributeQNameContext);
 
+		decodeAttributeXsiTypeContent();
+	}
+
+	/*
+	 * Reads the value of an xsi:type attribute whose qname and prefix have
+	 * been read already
+	 */
+	protected final void decodeAttributeXsiTypeContent() throws EXIException,
+			IOException {
 		QNameContext qncType = null;
 
 		// read xsi:type content
