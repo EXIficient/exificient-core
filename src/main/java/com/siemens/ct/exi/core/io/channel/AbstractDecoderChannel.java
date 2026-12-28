@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2007-2018 Siemens AG
+ * Copyright (c) 2007-2026 Siemens AG
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -26,12 +26,14 @@ package com.siemens.ct.exi.core.io.channel;
 import java.io.IOException;
 import java.math.BigInteger;
 
+import com.siemens.ct.exi.core.Constants;
 import com.siemens.ct.exi.core.types.DateTimeType;
 import com.siemens.ct.exi.core.values.BooleanValue;
 import com.siemens.ct.exi.core.values.DateTimeValue;
 import com.siemens.ct.exi.core.values.DecimalValue;
 import com.siemens.ct.exi.core.values.FloatValue;
 import com.siemens.ct.exi.core.values.IntegerValue;
+import com.siemens.ct.exi.core.values.IntegerValueType;
 
 /**
  * 
@@ -317,9 +319,22 @@ public abstract class AbstractDecoderChannel implements DecoderChannel {
 	 * Decode a Float represented as two consecutive Integers. The first Integer
 	 * represents the mantissa of the floating point number and the second
 	 * Integer represents the 10-based exponent of the floating point number
+	 * 
+	 * @throws IOException
+	 *             if the mantissa or the exponent is outside the range of EXI
+	 *             1.0 (7.1.4)
 	 */
 	public FloatValue decodeFloatValue() throws IOException {
-		return new FloatValue(decodeIntegerValue(), decodeIntegerValue());
+		IntegerValue mantissa = decodeIntegerValue();
+		IntegerValue exponent = decodeIntegerValue();
+		if (mantissa.getIntegerValueType() == IntegerValueType.BIG
+				|| exponent.getIntegerValueType() != IntegerValueType.INT
+				|| exponent.intValue() < Constants.FLOAT_SPECIAL_VALUES
+				|| exponent.intValue() > Constants.FLOAT_EXPONENT_MAX_RANGE) {
+			throw new IOException("Float value out of range: " + mantissa + "E"
+					+ exponent);
+		}
+		return new FloatValue(mantissa, exponent);
 	}
 
 	/**

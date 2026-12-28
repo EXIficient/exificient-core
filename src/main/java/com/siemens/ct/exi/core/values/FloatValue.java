@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2007-2018 Siemens AG
+ * Copyright (c) 2007-2026 Siemens AG
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -69,7 +69,7 @@ public class FloatValue extends AbstractValue {
 			long lm = mantissa.longValue();
 			long le = exponent.longValue();
 			boolean modified = false;
-			while (lm % 10 == 0) {
+			while (lm % 10 == 0 && le < Constants.FLOAT_EXPONENT_MAX_RANGE) {
 				// multiple of 10
 				lm /= 10;
 				le++;
@@ -171,7 +171,10 @@ public class FloatValue extends AbstractValue {
 						case '7':
 						case '8':
 						case '9':
-							sMantissa = 10 * sMantissa + (c - '0');
+							// negative, since -(2^63) has no positive counterpart;
+							// throws on overflow
+							sMantissa = Math.subtractExact(
+									Math.multiplyExact(sMantissa, 10L), c - '0');
 							if (decPoint) {
 								decimalDigits++;
 							}
@@ -188,19 +191,8 @@ public class FloatValue extends AbstractValue {
 						}
 					}
 
-					// mantissa overflow ?
-					if (sMantissa < 0) {
-						if (negative) {
-							if (sMantissa != Long.MIN_VALUE) {
-								return null;
-							}
-						} else {
-							return null;
-						}
-					}
-
-					if (negative) {
-						sMantissa = (-1) * sMantissa;
+					if (!negative) {
+						sMantissa = Math.negateExact(sMantissa);
 					}
 
 					// parsing exponent
@@ -210,8 +202,6 @@ public class FloatValue extends AbstractValue {
 							c = chars[i];
 							switch (c) {
 							case '0':
-								sExponent = 10 * sExponent;
-								break;
 							case '1':
 							case '2':
 							case '3':
@@ -221,7 +211,9 @@ public class FloatValue extends AbstractValue {
 							case '7':
 							case '8':
 							case '9':
-								sExponent = 10 * sExponent + (c - '0');
+								sExponent = Math.addExact(
+										Math.multiplyExact(sExponent, 10L),
+										c - '0');
 								break;
 							case '-':
 								if (negativeExp) {
@@ -255,7 +247,7 @@ public class FloatValue extends AbstractValue {
 
 			return new FloatValue(sMantissa, sExponent);
 		} catch (Exception e) {
-			// e.g. out-of-bound exception
+			// e.g. out-of-bound exception, mantissa or exponent overflow
 			return null;
 		}
 	}
