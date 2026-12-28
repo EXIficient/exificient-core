@@ -152,12 +152,7 @@ public class TypedTypeDecoder extends AbstractTypeDecoder {
 		switch (i) {
 		case 0:
 			// local value partition
-			if (stringDecoder.isLocalValuePartitions()) {
-				value = stringDecoder.readValueLocalHit(context, valueChannel);
-			} else {
-				throw new IOException(
-						"EXI stream contains local-value hit even though profile options indicate otherwise.");
-			}
+			value = stringDecoder.readValueLocalHit(context, valueChannel);
 			break;
 		case 1:
 			// found in global value partition

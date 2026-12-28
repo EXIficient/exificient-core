@@ -63,12 +63,7 @@ public class StringDecoderImpl extends AbstractStringCoder implements
 		switch (i) {
 		case 0:
 			// local value partition
-			if (localValuePartitions) {
-				value = this.readValueLocalHit(context, valueChannel);
-			} else {
-				throw new IOException(
-						"EXI stream contains local-value hit even though profile options indicate otherwise.");
-			}
+			value = this.readValueLocalHit(context, valueChannel);
 			break;
 		case 1:
 			// found in global value partition
@@ -104,7 +99,10 @@ public class StringDecoderImpl extends AbstractStringCoder implements
 
 	public StringValue readValueLocalHit(QNameContext qnc,
 			DecoderChannel valueChannel) throws IOException {
-		assert (localValuePartitions);
+		if (!localValuePartitions) {
+			throw new IOException(
+					"EXI stream contains local-value hit even though profile options indicate otherwise.");
+		}
 		int n = MethodsBag.getCodingLength(getNumberOfStringValues(qnc));
 		int localID = valueChannel.decodeNBitUnsignedInteger(n);
 		List<StringValue> lvs = localValues.get(qnc);

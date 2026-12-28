@@ -30,6 +30,7 @@ import java.util.Map;
 
 import com.siemens.ct.exi.core.Constants;
 import com.siemens.ct.exi.core.util.MethodsBag;
+import com.siemens.ct.exi.core.util.xml.XMLWhitespace;
 
 /**
  * 
@@ -90,6 +91,21 @@ public abstract class AbstractRestrictedCharacterSet implements
 		assert (codeSet.size() == codePointList.size());
 		size = codeSet.size();
 		codingLength = MethodsBag.getCodingLength(size + 1);
+	}
+
+	/** Adds #x9, #xA, #xD, #x20 */
+	void addWhitespace() {
+		addValue(XMLWhitespace.WS_TAB);
+		addValue(XMLWhitespace.WS_NL);
+		addValue(XMLWhitespace.WS_CR);
+		addValue(XMLWhitespace.WS_SPACE);
+	}
+
+	/** Adds the characters from first to last, both included */
+	void addRange(char first, char last) {
+		for (int c = first; c <= last; c++) {
+			addValue(c);
+		}
 	}
 
 	@Override

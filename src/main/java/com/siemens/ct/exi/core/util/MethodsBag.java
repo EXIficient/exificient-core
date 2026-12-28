@@ -365,75 +365,28 @@ public class MethodsBag {
 	 */
 	public final static void itos(long i, int index, char[] buf) {
 		if (i == Long.MIN_VALUE) {
-			// -9223372036854775808
-			buf[--index] = '8';
-			buf[--index] = '0';
-			buf[--index] = '8';
-			buf[--index] = '5';
-			buf[--index] = '7';
-			buf[--index] = '7';
-			buf[--index] = '4';
-			buf[--index] = '5';
-			buf[--index] = '8';
-			buf[--index] = '6';
-			buf[--index] = '3';
-			buf[--index] = '0';
-			buf[--index] = '2';
-			buf[--index] = '7';
-			buf[--index] = '3';
-			buf[--index] = '3';
-			buf[--index] = '2';
-			buf[--index] = '2';
-			buf[--index] = '9';
-			buf[--index] = '-';
+			System.arraycopy(LONG_MIN_VALUE_CHARARRAY, 0, buf, index
+					- LONG_MIN_VALUE_CHARARRAY.length,
+					LONG_MIN_VALUE_CHARARRAY.length);
 			return;
 		}
-		assert (!(i == Long.MIN_VALUE));
 
-		long q;
-		int r;
-		char sign = 0;
-
-		if (i < 0) {
-			sign = '-';
+		boolean negative = i < 0;
+		if (negative) {
 			i = -i;
 		}
 
 		// Get 2 digits/iteration using longs until quotient fits into an int
 		while (i > Integer.MAX_VALUE) {
-			q = i / 100;
+			long q = i / 100;
 			// really: r = i - (q * 100);
-			r = (int) (i - ((q << 6) + (q << 5) + (q << 2)));
+			int r = (int) (i - ((q << 6) + (q << 5) + (q << 2)));
 			i = q;
 			buf[--index] = DigitOnes[r];
 			buf[--index] = DigitTens[r];
 		}
 
-		// Get 2 digits/iteration using ints
-		int q2;
-		int i2 = (int) i;
-		while (i2 >= 65536) {
-			q2 = i2 / 100;
-			// really: r = i2 - (q * 100);
-			r = i2 - ((q2 << 6) + (q2 << 5) + (q2 << 2));
-			i2 = q2;
-			buf[--index] = DigitOnes[r];
-			buf[--index] = DigitTens[r];
-		}
-
-		// Fall thru to fast mode for smaller numbers
-		// assert(i2 <= 65536, i2);
-		for (;;) {
-			q2 = (i2 * 52429) >>> (16 + 3);
-			r = i2 - ((q2 << 3) + (q2 << 1)); // r = i2-(q2*10) ...
-			buf[--index] = digits[r];
-			i2 = q2;
-			if (i2 == 0)
-				break;
-		}
-		if (sign != 0) {
-			buf[--index] = sign;
-		}
+		itos(negative ? (int) -i : (int) i, index, buf);
 	}
 
 	/**
@@ -495,41 +448,18 @@ public class MethodsBag {
 	 */
 	public final static void itosReverse(long i, int index, char[] buf) {
 		assert (i >= 0);
-		long q;
-		int r;
 
 		// Get 2 digits/iteration using longs until quotient fits into an int
 		while (i > Integer.MAX_VALUE) {
-			q = i / 100;
+			long q = i / 100;
 			// really: r = i - (q * 100);
-			r = (int) (i - ((q << 6) + (q << 5) + (q << 2)));
+			int r = (int) (i - ((q << 6) + (q << 5) + (q << 2)));
 			i = q;
 			buf[index++] = DigitOnes[r];
 			buf[index++] = DigitTens[r];
 		}
 
-		// Get 2 digits/iteration using ints
-		int q2;
-		int i2 = (int) i;
-		while (i2 >= 65536) {
-			q2 = i2 / 100;
-			// really: r = i2 - (q * 100);
-			r = i2 - ((q2 << 6) + (q2 << 5) + (q2 << 2));
-			i2 = q2;
-			buf[index++] = DigitOnes[r];
-			buf[index++] = DigitTens[r];
-		}
-
-		// Fall thru to fast mode for smaller numbers
-		// assert(i2 <= 65536, i2);
-		for (;;) {
-			q2 = (i2 * 52429) >>> (16 + 3);
-			r = i2 - ((q2 << 3) + (q2 << 1)); // r = i2-(q2*10) ...
-			buf[index++] = digits[r];
-			i2 = q2;
-			if (i2 == 0)
-				break;
-		}
+		itosReverse((int) i, index, buf);
 	}
 
 }

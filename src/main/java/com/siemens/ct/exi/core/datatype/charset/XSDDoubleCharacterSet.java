@@ -23,8 +23,6 @@
 
 package com.siemens.ct.exi.core.datatype.charset;
 
-import com.siemens.ct.exi.core.util.xml.XMLWhitespace;
-
 /**
  * Built-In Restricted Character Set for xsd:double
  * http://www.w3.org/TR/exi/#builtInRestrictedStrings
@@ -42,18 +40,13 @@ public class XSDDoubleCharacterSet extends AbstractRestrictedCharacterSet {
 	public XSDDoubleCharacterSet() {
 		super();
 		// #x9, #xA, #xD, #x20
-		addValue(XMLWhitespace.WS_TAB);
-		addValue(XMLWhitespace.WS_NL);
-		addValue(XMLWhitespace.WS_CR);
-		addValue(XMLWhitespace.WS_SPACE);
+		addWhitespace();
 		// +, -, .
 		addValue('+');
 		addValue('-');
 		addValue('.');
 		// [0-9]
-		for (int i = '0'; i <= '9'; i++) {
-			addValue((char) i);
-		}
+		addRange('0', '9');
 		// E, F, I, N, a, e
 		addValue('E');
 		addValue('F');

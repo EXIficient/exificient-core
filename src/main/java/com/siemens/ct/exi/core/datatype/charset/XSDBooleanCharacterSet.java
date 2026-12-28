@@ -23,8 +23,6 @@
 
 package com.siemens.ct.exi.core.datatype.charset;
 
-import com.siemens.ct.exi.core.util.xml.XMLWhitespace;
-
 /**
  * Built-In Restricted Character Set for xsd:boolean
  * http://www.w3.org/TR/exi/#builtInRestrictedStrings
@@ -42,10 +40,7 @@ public class XSDBooleanCharacterSet extends AbstractRestrictedCharacterSet {
 	public XSDBooleanCharacterSet() {
 		super();
 		// #x9, #xA, #xD, #x20
-		addValue(XMLWhitespace.WS_TAB);
-		addValue(XMLWhitespace.WS_NL);
-		addValue(XMLWhitespace.WS_CR);
-		addValue(XMLWhitespace.WS_SPACE);
+		addWhitespace();
 		// 0, 1
 		addValue('0');
 		addValue('1');

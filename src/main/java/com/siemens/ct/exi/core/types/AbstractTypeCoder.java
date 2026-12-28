@@ -173,6 +173,27 @@ public abstract class AbstractTypeCoder implements TypeCoder {
 		}
 	}
 
+	/**
+	 * Returns the mapping for the schema type, else the mapping for the base
+	 * type if that is a union, list or enumeration as well, else the datatype
+	 * itself.
+	 */
+	private Datatype getOwnOrBaseMapping(Datatype datatype) {
+		QName schemaType = datatype.getSchemaType().getQName();
+		if (dtrMap.containsKey(schemaType)) {
+			return dtrMap.get(schemaType);
+		}
+		Datatype baseDatatype = datatype.getBaseDatatype();
+		QName schemaBaseType = baseDatatype.getSchemaType().getQName();
+		if (baseDatatype.getBuiltInType() == datatype.getBuiltInType()
+				&& (baseDatatype.getBuiltInType() != BuiltInType.STRING || ((StringDatatype) baseDatatype)
+						.isDerivedByUnion())
+				&& dtrMap.containsKey(schemaBaseType)) {
+			return dtrMap.get(schemaBaseType);
+		}
+		return datatype;
+	}
+
 	protected Datatype getDtrDatatype(final Datatype datatype) {
 		assert (dtrMapInUse);
 
@@ -186,133 +207,30 @@ public abstract class AbstractTypeCoder implements TypeCoder {
 			QName schemaType = datatype.getSchemaType().getQName();
 
 			// unions
-			if (dtrDatatype == null
-					&& datatype.getBuiltInType() == BuiltInType.STRING
+			if (datatype.getBuiltInType() == BuiltInType.STRING
 					&& ((StringDatatype) datatype).isDerivedByUnion()) {
-
-				if (dtrMap.containsKey(schemaType)) {
-					// direct DTR mapping
-					dtrDatatype = dtrMap.get(schemaType);
-				} else {
-					Datatype baseDatatype = datatype.getBaseDatatype();
-					QName schemBaseType = baseDatatype.getSchemaType()
-							.getQName();
-					if (baseDatatype.getBuiltInType() == BuiltInType.STRING
-							&& ((StringDatatype) baseDatatype)
-									.isDerivedByUnion()
-							&& dtrMap.containsKey(schemBaseType)) {
-						dtrDatatype = dtrMap.get(schemBaseType);
-					} else {
-						dtrDatatype = datatype;
-					}
-				}
-
-				// dtrDatatype = datatype;
-				// // union ancestors of interest
-				// // Datatype dtBase = qncSchemaType.getSimpleBaseDatatype();
-				// Datatype dtBase = datatype.getBaseDatatype();
-				//
-				// if (dtBase != null
-				// && dtBase.getBuiltInType() == BuiltInType.STRING
-				// && ((StringDatatype) dtBase).isDerivedByUnion()) {
-				// // check again
-				// dtrDatatype = null;
-				// }
+				dtrDatatype = getOwnOrBaseMapping(datatype);
 			}
 			// lists
 			if (dtrDatatype == null
 					&& datatype.getBuiltInType() == BuiltInType.LIST) {
-				ListDatatype ldt = (ListDatatype) datatype;
 				if (dtrMap.containsKey(schemaType)) {
-					// direct DTR mapping
 					dtrDatatype = dtrMap.get(schemaType);
-				} else if (dtrMap.containsKey(ldt.getListDatatype()
-						.getSchemaType().getQName())) {
-					Datatype dt = dtrMap.get(ldt.getListDatatype()
-							.getSchemaType().getQName());
-					dtrDatatype = new ListDatatype(dt, datatype.getSchemaType());
-
-					// dtrDatatype =
-					// dtrMap.get(ldt.getListDatatype().getSchemaType().getQName());
 				} else {
-
-					Datatype baseDatatype = datatype.getBaseDatatype();
-					QName schemBaseType = baseDatatype.getSchemaType()
-							.getQName();
-					if (baseDatatype.getBuiltInType() == BuiltInType.LIST
-							&& dtrMap.containsKey(schemBaseType)) {
-						dtrDatatype = dtrMap.get(schemBaseType);
+					QName itemType = ((ListDatatype) datatype)
+							.getListDatatype().getSchemaType().getQName();
+					if (dtrMap.containsKey(itemType)) {
+						dtrDatatype = new ListDatatype(dtrMap.get(itemType),
+								datatype.getSchemaType());
 					} else {
-						dtrDatatype = datatype;
+						dtrDatatype = getOwnOrBaseMapping(datatype);
 					}
-
-					// ListDatatype ldt = (ListDatatype) datatype;
-					// Datatype datatypeList = ldt.getListDatatype();
-					// Datatype dtrDatatypeList = getDtrDatatype(datatypeList);
-					// if(datatypeList.getBuiltInType() ==
-					// dtrDatatypeList.getBuiltInType()) {
-					// dtrDatatype = datatype;
-					// } else {
-					// // update DTR for list datatype
-					// dtrDatatype = new ListDatatype(dtrDatatypeList,
-					// ldt.getSchemaType());
-					// }
 				}
-
-				// dtrDatatype = datatype;
-				// // list ancestors of interest
-				// // Datatype dtBase = qncSchemaType.getSimpleBaseDatatype();
-				// Datatype dtBase = datatype.getBaseDatatype();
-				// if (dtBase != null
-				// && dtBase.getBuiltInType() == BuiltInType.LIST) {
-				// // check again
-				// dtrDatatype = null;
-				// }
 			}
 			// enums
 			if (dtrDatatype == null
 					&& datatype.getBuiltInType() == BuiltInType.ENUMERATION) {
-
-				if (dtrMap.containsKey(schemaType)) {
-					// direct DTR mapping
-					dtrDatatype = dtrMap.get(schemaType);
-				} else {
-					Datatype baseDatatype = datatype.getBaseDatatype();
-					QName schemBaseType = baseDatatype.getSchemaType()
-							.getQName();
-					if (baseDatatype.getBuiltInType() == BuiltInType.ENUMERATION
-							&& dtrMap.containsKey(schemBaseType)) {
-						dtrDatatype = dtrMap.get(schemBaseType);
-					} else {
-						dtrDatatype = datatype;
-					}
-
-					// Datatype dtrDatatypeBase =
-					// getDtrDatatype(datatype.getBaseDatatype());
-					// dtrDatatype = dtrDatatypeBase;
-					// dtrMap.put(schemaType, dtrDatatype);
-
-					// EnumerationDatatype edt = (EnumerationDatatype) datatype;
-					// Datatype datatypeEnum = edt.getEnumValueDatatype();
-					// Datatype dtrDatatypeEnum = getDtrDatatype(datatypeEnum);
-					// if(datatypeEnum.getBuiltInType() ==
-					// dtrDatatypeEnum.getBuiltInType()) {
-					// dtrDatatype = datatype;
-					// } else {
-					// // update DTR for list datatype
-					// dtrDatatype = dtrDatatypeEnum;
-					// }
-				}
-
-				// dtrDatatype = datatype;
-				// // only ancestor types that have enums are of interest
-				// // Datatype dtBase = qncSchemaType.getSimpleBaseDatatype();
-				// Datatype dtBase = datatype.getBaseDatatype();
-				// if (dtBase != null
-				// && dtBase.getBuiltInType() == BuiltInType.ENUMERATION) {
-				// // check again
-				// dtrDatatype = null;
-				// }
+				dtrDatatype = getOwnOrBaseMapping(datatype);
 			}
 
 			if (dtrDatatype == null) {
