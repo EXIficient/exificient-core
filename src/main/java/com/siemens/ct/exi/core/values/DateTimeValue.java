@@ -81,35 +81,6 @@ public class DateTimeValue extends AbstractValue {
 			boolean normalized) {
 		super(ValueType.DATETIME);
 		this.type = type;
-		// Time: ((Hour * 64) + Minutes) * 64 + seconds
-		// Canonical EXI: The Hour value MUST NOT be 24
-		{
-			int hour = time / (64 * 64);
-			if (hour == 24) {
-				time -= hour * (64 * 64);
-				int minute = time / 64;
-				time -= minute * 64; // second
-
-				// add one day / set hour to zero
-				monthDay++;
-				hour = 0;
-				// adapt time
-				time = ((hour * 64) + minute) * 64 + time;
-
-				// month & day
-				// e.g., 1999-12-31T24:00:00Z --> 2000-01-01T00:00:00Z
-				int month = monthDay / MONTH_MULTIPLICATOR;
-				int day = monthDay - (month * MONTH_MULTIPLICATOR);
-
-				if (month == 13) {
-					year++;
-					month = 1;
-					day = 1;
-					monthDay = month * 32 + day;
-				}
-
-			}
-		}
 		this.time = time;
 		//
 		this.year = year;
@@ -856,6 +827,38 @@ public class DateTimeValue extends AbstractValue {
 				^ (presenceTimezone ? 1 : 0) ^ timezone;
 	}
 
+	/**
+	 * Canonical EXI (4.5.5): the Hour value MUST NOT be 24. Returns 24:00:00
+	 * as 00:00:00 of the next day. EXI 1.0 (7.1.8) allows Hour 24, so other
+	 * streams keep the value as given.
+	 * 
+	 * @return date-time value without hour 24
+	 */
+	public DateTimeValue withoutHour24() {
+		if (time != 24 * SECONDS_IN_HOUR || fractionalSecs != 0
+				|| (type != DateTimeType.dateTime && type != DateTimeType.time)) {
+			// only 24:00:00 is the next midnight
+			return this;
+		}
+		int year = this.year;
+		int month = monthDay / MONTH_MULTIPLICATOR;
+		int day = monthDay - (month * MONTH_MULTIPLICATOR);
+		if (type == DateTimeType.dateTime) {
+			// e.g., 1999-12-31T24:00:00Z --> 2000-01-01T00:00:00Z
+			day++;
+			if (day > maximumDayInMonthFor(year, month)) {
+				day = 1;
+				month++;
+				if (month == 13) {
+					month = 1;
+					year++;
+				}
+			}
+		}
+		return new DateTimeValue(type, year, month * MONTH_MULTIPLICATOR + day,
+				0, fractionalSecs, presenceTimezone, timezone, normalized);
+	}
+
 	public DateTimeValue normalize() {
 		if (this.normalized) {
 			return this;
@@ -870,6 +873,12 @@ public class DateTimeValue extends AbstractValue {
 	// /////////////////////////////////////////////////////////////////////////////////////////
 	// Algorithm http://www.w3.org/TR/2004/REC-xmlschema-2-20041028/#d0e11648
 	protected DateTimeValue doNormalize() {
+		if (type == DateTimeType.gDay) {
+			// A day of no particular month has no day before or after it to
+			// move to: keep it as it is.
+			return new DateTimeValue(type, year, monthDay, time,
+					fractionalSecs, presenceTimezone, timezone, true);
+		}
 		// year & month & day
 		int year = this.year;
 		int month = monthDay / MONTH_MULTIPLICATOR;
@@ -1000,6 +1009,11 @@ public class DateTimeValue extends AbstractValue {
 	// dateTimes]
 	//
 	protected int maximumDayInMonthFor(int year, int month) {
+		// M := modulo(month, 1, 13), Y := year + fQuotient(month, 1, 13), so
+		// that the month before January is December of the year before
+		year = year + fQuotient(month, 1, 13);
+		month = modulo(month, 1, 13);
+
 		// 31 M = January, March, May, July, August, October, or December
 		// 30 M = April, June, September, or November
 		// 29 M = February AND (modulo(Y, 400) = 0 OR (modulo(Y, 100) != 0) AND

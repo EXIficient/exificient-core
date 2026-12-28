@@ -175,6 +175,13 @@ public class EXIBodyEncoderReordered extends AbstractEXIBodyEncoder {
 		 * allocating an extra, empty block for the implicit events at the end
 		 * of the stream. A block whose structure takes no bytes but which has
 		 * values is not such a block: its values must be written.
+		 * 
+		 * EXI 9.3 (Note): "Implementations must take care to avoid creating an
+		 * empty DEFLATE stream when all the channels that would have otherwise
+		 * been organized into a compressed stream are implicit." So a stream
+		 * is finished only when its channels have octets (see
+		 * finalizeStream(EncoderChannel)); the decoder opens a stream only
+		 * when it reads an octet.
 		 */
 		if (channel.getLength() == 0 && blockValues == 0) {
 			// empty block -> no deflate stream ...
@@ -203,7 +210,7 @@ public class EXIBodyEncoderReordered extends AbstractEXIBodyEncoder {
 				}
 			}
 
-			finalizeStream();
+			finalizeStream(channel);
 		}
 		/*
 		 * If the block contains more than 100 values, the first compressed
@@ -221,12 +228,11 @@ public class EXIBodyEncoderReordered extends AbstractEXIBodyEncoder {
 		else {
 			// structure stream first (as a single stream)
 			// --> finish first deflate structure stream
-			finalizeStream();
+			finalizeStream(channel);
 
 			// all value channels that contain less (and equal) than 100 values
 			// (as a single stream )
 			EncoderChannel leq100 = new ByteEncoderChannel(getStream());
-			boolean wasThereLeq100 = false;
 
 			Iterator<QNameContext> iterCh = this.channelValuesAndDatatypes
 					.keySet().iterator();
@@ -241,13 +247,10 @@ public class EXIBodyEncoderReordered extends AbstractEXIBodyEncoder {
 						typeEncoder.writeValue(contextOrder, leq100,
 								stringEncoder);
 					}
-					wasThereLeq100 = true;
 				}
 			}
 
-			if (wasThereLeq100) {
-				finalizeStream();
-			}
+			finalizeStream(leq100);
 
 			// all value channels having more than 100 values
 			iterCh = this.channelValuesAndDatatypes.keySet().iterator();
@@ -265,18 +268,20 @@ public class EXIBodyEncoderReordered extends AbstractEXIBodyEncoder {
 								stringEncoder);
 					}
 					// finish stream
-					finalizeStream();
+					finalizeStream(gre100);
 
 				}
 			}
 		}
 	}
 
-	protected void finalizeStream() throws IOException {
-		if (codingMode == CodingMode.COMPRESSION) {
+	protected void finalizeStream(EncoderChannel streamChannel)
+			throws IOException {
+		if (codingMode == CodingMode.COMPRESSION
+				&& streamChannel.getLength() > 0) {
 			deflaterOS.finish();
 		}
-		// else nothing to do
+		// else nothing to do: no octets, no stream (EXI 9.3)
 	}
 
 	@Override

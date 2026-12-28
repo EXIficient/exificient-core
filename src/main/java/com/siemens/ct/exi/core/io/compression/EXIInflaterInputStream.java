@@ -97,7 +97,16 @@ public class EXIInflaterInputStream extends FilterInputStream {
 		buf = new byte[size];
 	}
 
+	// set when the first octet is read: a stream is opened only then
+	private boolean started = false;
+
 	public void pushbackAndReset() throws IOException {
+		if (!started) {
+			// No octet was read, so no stream was there (EXI 9.3: no empty
+			// DEFLATE stream for channels that are all implicit).
+			skipEmptyStream();
+			return;
+		}
 		// boolean needsInput = inf.needsInput();
 		// boolean needsDictionary = inf.needsDictionary();
 		// System.out.println("available " + this.in.available());
@@ -145,6 +154,46 @@ public class EXIInflaterInputStream extends FilterInputStream {
 	// usesDefaultInflater = true;
 	// }
 
+	/**
+	 * Streams written before EXI 9.3 was followed hold an empty DEFLATE
+	 * stream where a stream's channels have no octets. Takes such a stream
+	 * when it comes next, and leaves any other input as it is.
+	 */
+	private void skipEmptyStream() throws IOException {
+		PushbackInputStream pin = (PushbackInputStream) in;
+		byte[] peek = new byte[buf.length];
+		byte[] out = new byte[1];
+		int n = 0;
+		inf.reset();
+		try {
+			while (n < peek.length) {
+				int c = pin.read();
+				if (c == -1) {
+					break;
+				}
+				peek[n++] = (byte) c;
+				inf.setInput(peek, n - 1, 1);
+				if (inf.inflate(out) > 0) {
+					// not empty: it belongs to the next part
+					break;
+				}
+				if (inf.finished()) {
+					// an empty stream: taken
+					int rem = inf.getRemaining();
+					if (rem > 0) {
+						pin.unread(peek, n - rem, rem);
+					}
+					inf.reset();
+					return;
+				}
+			}
+		} catch (DataFormatException e) {
+			// not DEFLATE: left for the next part
+		}
+		pin.unread(peek, 0, n);
+		inf.reset();
+	}
+
 	private byte[] singleByteBuf = new byte[1];
 
 	/**
@@ -184,6 +233,7 @@ public class EXIInflaterInputStream extends FilterInputStream {
 		} else if (len == 0) {
 			return 0;
 		}
+		started = true;
 		try {
 			int n;
 			while ((n = inf.inflate(b, off, len)) == 0) {

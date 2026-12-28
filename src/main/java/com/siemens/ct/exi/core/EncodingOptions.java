@@ -57,7 +57,14 @@ public class EncodingOptions {
 	/** Include attribute "schemaLocation" and "noNamespaceSchemaLocation" */
 	public static final String INCLUDE_XSI_SCHEMALOCATION = "INCLUDE_XSI_SCHEMALOCATION";
 
-	/** Include Insignificant xsi:nil values e.g., xsi:nil="false" */
+	/**
+	 * Include Insignificant xsi:nil values e.g., xsi:nil="false"
+	 * 
+	 * <p>
+	 * Note: with CANONICAL_EXI they are always included, because Canonical EXI
+	 * (4.4) prohibits pruning them.
+	 * </p>
+	 */
 	public static final String INCLUDE_INSIGNIFICANT_XSI_NIL = "INCLUDE_INSIGNIFICANT_XSI_NIL";
 
 	/**
