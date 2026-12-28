@@ -24,6 +24,7 @@
 package com.siemens.ct.exi.core.datatype;
 
 import java.io.IOException;
+import java.math.BigInteger;
 
 import com.siemens.ct.exi.core.io.channel.DecoderChannel;
 import com.siemens.ct.exi.core.io.channel.EncoderChannel;
@@ -207,6 +208,23 @@ public class IntegerCoreTest extends AbstractCoreTestCase {
 		// Byte
 		getByteEncoder().encodeIntegerValue(xmlInteger);
 		assertTrue(s.equals(getByteDecoder().decodeIntegerValue().toString()));
+	}
+
+	public void testIntegerAddSubtractOverflow() {
+		String[] operands = { "0", "1", "-1", "2147483647", "-2147483648",
+				"2147483648", "9223372036854775807", "-9223372036854775808",
+				"9223372036854775808", "-9223372036854775809" };
+		for (String a : operands) {
+			for (String b : operands) {
+				BigInteger ba = new BigInteger(a);
+				BigInteger bb = new BigInteger(b);
+				IntegerValue va = IntegerValue.valueOf(ba);
+				IntegerValue vb = IntegerValue.valueOf(bb);
+				assertEquals(ba.add(bb).toString(), va.add(vb).toString());
+				assertEquals(ba.subtract(bb).toString(), va.subtract(vb)
+						.toString());
+			}
+		}
 	}
 
 	public void testIntegerSequence() throws IOException {
