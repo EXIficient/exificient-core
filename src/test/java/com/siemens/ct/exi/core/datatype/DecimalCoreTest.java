@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2007-2018 Siemens AG
+ * Copyright (c) 2007-2026 Siemens AG
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -362,6 +362,11 @@ public class DecimalCoreTest extends AbstractCoreTestCase {
 		DecimalValue d = DecimalValue.parse(s);
 		assertFalse(d != null);
 
+	}
+
+	public void testDecimalBigNegative() throws IOException {
+		String s = "-12345678901234567890.5";
+		assertEquals(s, DecimalValue.parse(s).toString());
 	}
 
 }
