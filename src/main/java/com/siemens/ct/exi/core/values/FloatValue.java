@@ -344,17 +344,27 @@ public class FloatValue extends AbstractValue {
 		return f;
 	}
 
+	/**
+	 * Returns INF, -INF or NaN, or null for any other value
+	 */
+	private String getSpecialValue() {
+		if (!exponent.equals(FLOAT_SPECIAL_VALUES)) {
+			return null;
+		} else if (mantissa.equals(FLOAT_NEGATIVE_INFINITY)) {
+			return Constants.FLOAT_MINUS_INFINITY;
+		} else if (mantissa.equals(FLOAT_POSITIVE_INFINITY)) {
+			return Constants.FLOAT_INFINITY;
+		} else {
+			assert (mantissa.equals(FLOAT_NaN));
+			return Constants.FLOAT_NOT_A_NUMBER;
+		}
+	}
+
 	public int getCharactersLength() {
 		if (slen == -1) {
-			if (exponent.equals(FLOAT_SPECIAL_VALUES)) {
-				if (mantissa.equals(FLOAT_NEGATIVE_INFINITY)) {
-					slen = Constants.FLOAT_MINUS_INFINITY_CHARARRAY.length;
-				} else if (mantissa.equals(FLOAT_POSITIVE_INFINITY)) {
-					slen = Constants.FLOAT_INFINITY_CHARARRAY.length;
-				} else {
-					assert (mantissa.equals(FLOAT_NaN));
-					slen = Constants.FLOAT_NOT_A_NUMBER_CHARARRAY.length;
-				}
+			String special = getSpecialValue();
+			if (special != null) {
+				slen = special.length();
 			} else {
 				// iMantissa + "E" + iExponent;
 				slenMantissa = mantissa.getCharactersLength(); // MethodsBag.getStringSize(mantissa);
@@ -365,20 +375,9 @@ public class FloatValue extends AbstractValue {
 	}
 
 	public void getCharacters(char[] cbuffer, int offset) {
-		if (exponent.equals(FLOAT_SPECIAL_VALUES)) {
-			char[] a2copy;
-			if (mantissa.equals(FLOAT_NEGATIVE_INFINITY)) {
-				// return Constants.FLOAT_MINUS_INFINITY_CHARARRAY;
-				a2copy = Constants.FLOAT_MINUS_INFINITY_CHARARRAY;
-			} else if (mantissa.equals(FLOAT_POSITIVE_INFINITY)) {
-				// return Constants.FLOAT_INFINITY_CHARARRAY;
-				a2copy = Constants.FLOAT_INFINITY_CHARARRAY;
-			} else {
-				assert (mantissa.equals(FLOAT_NaN));
-				// return Constants.FLOAT_NOT_A_NUMBER_CHARARRAY;
-				a2copy = Constants.FLOAT_NOT_A_NUMBER_CHARARRAY;
-			}
-			System.arraycopy(a2copy, 0, cbuffer, offset, a2copy.length);
+		String special = getSpecialValue();
+		if (special != null) {
+			special.getChars(0, special.length(), cbuffer, offset);
 		} else {
 			mantissa.getCharacters(cbuffer, offset);
 			offset += +slenMantissa;
@@ -390,36 +389,14 @@ public class FloatValue extends AbstractValue {
 
 	@Override
 	public String toString() {
-		if (exponent.equals(FLOAT_SPECIAL_VALUES)) {
-			if (mantissa.equals(FLOAT_NEGATIVE_INFINITY)) {
-				return Constants.FLOAT_MINUS_INFINITY;
-			} else if (mantissa.equals(FLOAT_POSITIVE_INFINITY)) {
-				return Constants.FLOAT_INFINITY;
-			} else {
-				assert (mantissa.equals(FLOAT_NaN));
-				return Constants.FLOAT_NOT_A_NUMBER;
-			}
-		} else {
-			char[] cbuffer = new char[getCharactersLength()];
-			getCharacters(cbuffer, 0);
-			return new String(cbuffer);
-		}
+		String special = getSpecialValue();
+		return special != null ? special : super.toString();
 	}
 
 	@Override
 	public String toString(char[] cbuffer, int offset) {
-		if (exponent.equals(FLOAT_SPECIAL_VALUES)) {
-			if (mantissa.equals(FLOAT_NEGATIVE_INFINITY)) {
-				return Constants.FLOAT_MINUS_INFINITY;
-			} else if (mantissa.equals(FLOAT_POSITIVE_INFINITY)) {
-				return Constants.FLOAT_INFINITY;
-			} else {
-				assert (mantissa.equals(FLOAT_NaN));
-				return Constants.FLOAT_NOT_A_NUMBER;
-			}
-		} else {
-			return super.toString(cbuffer, offset);
-		}
+		String special = getSpecialValue();
+		return special != null ? special : super.toString(cbuffer, offset);
 	}
 
 	static long multiply(long a, long b) throws ArithmeticException {
