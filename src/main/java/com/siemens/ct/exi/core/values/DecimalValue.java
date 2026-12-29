@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2007-2018 Siemens AG
+ * Copyright (c) 2007-2026 Siemens AG
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -80,8 +80,9 @@ public class DecimalValue extends AbstractValue {
 		// Fractional part (e.g, 0.30)
 		BigDecimal fractional = decimal.remainder(BigDecimal.ONE);
 
-		IntegerValue revFractional = IntegerValue
-				.parse(reverseString(fractional.toPlainString().substring(2)));
+		IntegerValue revFractional = fractional.signum() == 0 ? IntegerValue.ZERO
+				: IntegerValue.parse(reverseString(fractional.toPlainString()
+						.substring(2)));
 
 		// integral part
 		IntegerValue integral = IntegerValue.valueOf(decimal.subtract(
@@ -104,6 +105,14 @@ public class DecimalValue extends AbstractValue {
 			} else if (decimal.charAt(0) == '+') {
 				// sign = false;
 				decimal = decimal.substring(1);
+			}
+
+			// only digits and the decimal point may follow
+			for (int i = 0; i < decimal.length(); i++) {
+				char c = decimal.charAt(i);
+				if (c != '.' && (c < '0' || c > '9')) {
+					return null;
+				}
 			}
 
 			// --- handle decimal point

@@ -364,6 +364,24 @@ public class DecimalCoreTest extends AbstractCoreTestCase {
 
 	}
 
+	public void testDecimalSigns() {
+		String[] invalid = { "--5", "-+5", "+-5", "++5", "- 5", "--5.1",
+				"5.-1", "5.1-", "5.1+", "5. 1", ".5-", "-", "." };
+		for (String s : invalid) {
+			assertNull(s, DecimalValue.parse(s));
+		}
+	}
+
+	public void testBigDecimalWithoutFraction() {
+		String[] values = { "5", "-5", "0", "5.00", "5E+3", "0E+3",
+				"12345678901234567890" };
+		for (String s : values) {
+			BigDecimal bd = new BigDecimal(s);
+			assertEquals(s, 0, bd.compareTo(DecimalValue.parse(bd)
+					.toBigDecimal()));
+		}
+	}
+
 	public void testDecimalBigNegative() throws IOException {
 		String s = "-12345678901234567890.5";
 		assertEquals(s, DecimalValue.parse(s).toString());
