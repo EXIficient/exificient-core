@@ -227,6 +227,37 @@ public class IntegerCoreTest extends AbstractCoreTestCase {
 		}
 	}
 
+	public void testIntegerParseEqualsValueOf() {
+		String[] values = { "1000000050", "-1000000050", "0000000005",
+				"-0000000005", "2147483647", "2147483648", "-2147483648",
+				"-2147483649", "1000000000000000005", "9223372036854775807",
+				"9223372036854775808", "-9223372036854775808",
+				"-9223372036854775809", "00000000000000000000005" };
+		for (String s : values) {
+			IntegerValue expected = IntegerValue.valueOf(new BigInteger(s));
+			IntegerValue parsed = IntegerValue.parse(s);
+			assertEquals(s, expected.getIntegerValueType(),
+					parsed.getIntegerValueType());
+			assertEquals(s, expected, parsed);
+			assertEquals(s, expected.hashCode(), parsed.hashCode());
+		}
+	}
+
+	public void testIntegerCompareTo() {
+		String[] sorted = { "-9223372036854775809", "-9223372036854775808",
+				"-2147483649", "-2147483648", "-5", "0", "5", "2147483647",
+				"2147483648", "9223372036854775807", "9223372036854775808" };
+		for (int i = 0; i < sorted.length; i++) {
+			for (int k = 0; k < sorted.length; k++) {
+				int c = IntegerValue.parse(sorted[i]).compareTo(
+						IntegerValue.parse(sorted[k]));
+				assertEquals(sorted[i] + " <> " + sorted[k],
+						Integer.signum(Integer.compare(i, k)),
+						Integer.signum(c));
+			}
+		}
+	}
+
 	public void testIntegerSequence() throws IOException {
 		// Bit / Byte
 		EncoderChannel ecBit = getBitEncoder();
