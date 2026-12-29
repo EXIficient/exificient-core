@@ -624,7 +624,7 @@ public abstract class AbstractEXIBodyEncoder extends AbstractEXIBodyCoder
 					// Note: should never happen except in strict mode
 					throw new EXIException("Unexpected EE {"
 							+ getElementContext() + ", "
-							+ exiFactory.toString());
+							+ exiFactory.toString(), e);
 				}
 			} else {
 				// limit grammar learning ?
