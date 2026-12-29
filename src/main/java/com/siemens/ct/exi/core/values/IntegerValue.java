@@ -226,10 +226,10 @@ public class IntegerValue extends AbstractValue implements
 						return new IntegerValue(Integer.parseInt(value));
 					} else if (len < 20) {
 						// long
-						return new IntegerValue(Long.parseLong(value));
+						return valueOf(Long.parseLong(value));
 					} else {
 						// big integer
-						return new IntegerValue(new BigInteger(value));
+						return valueOf(new BigInteger(value));
 					}
 				} else {
 					// positive
@@ -238,10 +238,10 @@ public class IntegerValue extends AbstractValue implements
 						return new IntegerValue(Integer.parseInt(value));
 					} else if (len < 19) {
 						// long
-						return new IntegerValue(Long.parseLong(value));
+						return valueOf(Long.parseLong(value));
 					} else {
 						// big integer
-						return new IntegerValue(new BigInteger(value));
+						return valueOf(new BigInteger(value));
 					}
 				}
 			} else {
@@ -365,53 +365,11 @@ public class IntegerValue extends AbstractValue implements
 		 * Returns a negative integer, zero, or a positive integer as this
 		 * object is less than, equal to, or greater than the specified object.
 		 */
-		switch (this.iValType) {
-		case INT:
-			switch (o.iValType) {
-			case INT:
-				if (this.ival == o.ival) {
-					return 0;
-				} else if (this.ival < o.ival) {
-					return -1;
-				} else {
-					return 1;
-				}
-			case LONG:
-			case BIG:
-				return -1;
-			default:
-				return -2;
-			}
-		case LONG:
-			switch (o.iValType) {
-			case INT:
-				return 1;
-			case LONG:
-				if (this.lval == o.lval) {
-					return 0;
-				} else if (this.lval < o.lval) {
-					return -1;
-				} else {
-					return 1;
-				}
-			case BIG:
-				return -1;
-			default:
-				return -2;
-			}
-		case BIG:
-			switch (o.iValType) {
-			case INT:
-			case LONG:
-				return 1;
-			case BIG:
-				return this.bval.compareTo(o.bval);
-			default:
-				return -2;
-			}
-		default:
-			return -2;
+		if (iValType == IntegerValueType.BIG
+				|| o.iValType == IntegerValueType.BIG) {
+			return bigIntegerValue().compareTo(o.bigIntegerValue());
 		}
+		return Long.compare(longValue(), o.longValue());
 	}
 
 }

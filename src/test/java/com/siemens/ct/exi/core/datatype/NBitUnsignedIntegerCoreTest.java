@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2007-2018 Siemens AG
+ * Copyright (c) 2007-2026 Siemens AG
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -326,6 +326,25 @@ public class NBitUnsignedIntegerCoreTest extends AbstractCoreTestCase {
 		// byte
 		sDecoded = typeDecoder
 				.readValue(datatype, null, getByteDecoder(), null);
+		assertTrue(sValue + " != " + sDecoded, sDecoded.equals(sValue));
+	}
+
+	public void testNBitUnsignedIntegerTenDigits() throws IOException,
+			EXIException {
+		StringValue sValue = new StringValue("1000000050");
+		Datatype datatype = new NBitUnsignedIntegerDatatype(
+				IntegerValue.valueOf(1000000000),
+				IntegerValue.valueOf(1000000100), null);
+		TypeEncoder typeEncoder = new TypedTypeEncoder();
+		assertFalse(typeEncoder.isValid(datatype, new StringValue(
+				"1000000101")));
+		assertTrue(typeEncoder.isValid(datatype, sValue));
+
+		EncoderChannel bitEC = getBitEncoder();
+		typeEncoder.writeValue(null, bitEC, null);
+		bitEC.flush();
+		Value sDecoded = new TypedTypeDecoder().readValue(datatype, null,
+				getBitDecoder(), null);
 		assertTrue(sValue + " != " + sDecoded, sDecoded.equals(sValue));
 	}
 
