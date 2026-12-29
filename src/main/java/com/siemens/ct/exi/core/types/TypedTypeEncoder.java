@@ -39,10 +39,8 @@ import com.siemens.ct.exi.core.datatype.ListDatatype;
 import com.siemens.ct.exi.core.datatype.NBitUnsignedIntegerDatatype;
 import com.siemens.ct.exi.core.datatype.RestrictedCharacterSetDatatype;
 import com.siemens.ct.exi.core.datatype.strings.StringEncoder;
-import com.siemens.ct.exi.core.datatype.strings.StringEncoderImpl.ValueContainer;
 import com.siemens.ct.exi.core.exceptions.EXIException;
 import com.siemens.ct.exi.core.io.channel.EncoderChannel;
-import com.siemens.ct.exi.core.util.MethodsBag;
 import com.siemens.ct.exi.core.values.AbstractBinaryValue;
 import com.siemens.ct.exi.core.values.BinaryBase64Value;
 import com.siemens.ct.exi.core.values.BinaryHexValue;
@@ -455,36 +453,9 @@ public class TypedTypeEncoder extends AbstractTypeEncoder {
 
 		EnumDatatype grammarStrings = esDT.getGrammarStrings();
 
-		ValueContainer vc = stringEncoder.getValueContainer(value); // .stringValues.get(value);
-
-		if (vc != null) {
-			// hit
-			if (stringEncoder.isLocalValuePartitions()
-					&& context.equals(vc.context)) {
-				/*
-				 * local value hit ==> is represented as zero (0) encoded as an
-				 * Unsigned Integer followed by the compact identifier of the
-				 * string value in the "local" value partition
-				 */
-				valueChannel.encodeUnsignedInteger(0);
-				int numberBitsLocal = MethodsBag.getCodingLength(stringEncoder
-						.getNumberOfStringValues(context));
-				valueChannel.encodeNBitUnsignedInteger(vc.localValueID,
-						numberBitsLocal);
-			} else {
-				/*
-				 * global value hit ==> value is represented as one (1) encoded
-				 * as an Unsigned Integer followed by the compact identifier of
-				 * the String value in the global value partition.
-				 */
-				valueChannel.encodeUnsignedInteger(1);
-				// global value size
-
-				int numberBitsGlobal = MethodsBag.getCodingLength(stringEncoder
-						.getValueContainerSize());
-				valueChannel.encodeNBitUnsignedInteger(vc.globalValueID,
-						numberBitsGlobal);
-			}
+		if (stringEncoder.isStringHit(value)) {
+			// local or global value hit
+			stringEncoder.writeValue(context, valueChannel, value);
 		} else {
 			/*
 			 * miss [not found in local nor in global value partition] ==>

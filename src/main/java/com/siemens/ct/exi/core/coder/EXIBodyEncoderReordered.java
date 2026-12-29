@@ -26,7 +26,6 @@ package com.siemens.ct.exi.core.coder;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -196,18 +195,9 @@ public class EXIBodyEncoderReordered extends AbstractEXIBodyEncoder {
 		else if (blockValues <= Constants.MAX_NUMBER_OF_VALUES) {
 			// 1. structure stream already written
 			// 2. value channels in order
-			Iterator<QNameContext> iterCh = this.channelValuesAndDatatypes
-					.keySet().iterator();
-			while (iterCh.hasNext()) {
-				QNameContext contextOrder = iterCh.next();
-				List<ValueAndDatatype> lvd = channelValuesAndDatatypes
-						.get(contextOrder);
-				for (int i = 0; i < lvd.size(); i++) {
-					ValueAndDatatype vd = lvd.get(i);
-					typeEncoder.isValid(vd.datatype, vd.value);
-					typeEncoder
-							.writeValue(contextOrder, channel, stringEncoder);
-				}
+			for (Map.Entry<QNameContext, List<ValueAndDatatype>> e : channelValuesAndDatatypes
+					.entrySet()) {
+				writeValueChannel(e.getKey(), e.getValue(), channel);
 			}
 
 			finalizeStream(channel);
@@ -234,44 +224,35 @@ public class EXIBodyEncoderReordered extends AbstractEXIBodyEncoder {
 			// (as a single stream )
 			EncoderChannel leq100 = new ByteEncoderChannel(getStream());
 
-			Iterator<QNameContext> iterCh = this.channelValuesAndDatatypes
-					.keySet().iterator();
-			while (iterCh.hasNext()) {
-				QNameContext contextOrder = iterCh.next();
-				List<ValueAndDatatype> lvd = channelValuesAndDatatypes
-						.get(contextOrder);
-				if (lvd.size() <= Constants.MAX_NUMBER_OF_VALUES) {
-					for (int i = 0; i < lvd.size(); i++) {
-						ValueAndDatatype vd = lvd.get(i);
-						typeEncoder.isValid(vd.datatype, vd.value);
-						typeEncoder.writeValue(contextOrder, leq100,
-								stringEncoder);
-					}
+			for (Map.Entry<QNameContext, List<ValueAndDatatype>> e : channelValuesAndDatatypes
+					.entrySet()) {
+				if (e.getValue().size() <= Constants.MAX_NUMBER_OF_VALUES) {
+					writeValueChannel(e.getKey(), e.getValue(), leq100);
 				}
 			}
 
 			finalizeStream(leq100);
 
 			// all value channels having more than 100 values
-			iterCh = this.channelValuesAndDatatypes.keySet().iterator();
-			while (iterCh.hasNext()) {
-				QNameContext contextOrder = iterCh.next();
-				List<ValueAndDatatype> lvd = channelValuesAndDatatypes
-						.get(contextOrder);
-				if (lvd.size() > Constants.MAX_NUMBER_OF_VALUES) {
+			for (Map.Entry<QNameContext, List<ValueAndDatatype>> e : channelValuesAndDatatypes
+					.entrySet()) {
+				if (e.getValue().size() > Constants.MAX_NUMBER_OF_VALUES) {
 					// create stream
 					EncoderChannel gre100 = new ByteEncoderChannel(getStream());
-					for (int i = 0; i < lvd.size(); i++) {
-						ValueAndDatatype vd = lvd.get(i);
-						typeEncoder.isValid(vd.datatype, vd.value);
-						typeEncoder.writeValue(contextOrder, gre100,
-								stringEncoder);
-					}
+					writeValueChannel(e.getKey(), e.getValue(), gre100);
 					// finish stream
 					finalizeStream(gre100);
-
 				}
 			}
+		}
+	}
+
+	private void writeValueChannel(QNameContext context,
+			List<ValueAndDatatype> values, EncoderChannel valueChannel)
+			throws IOException {
+		for (ValueAndDatatype vd : values) {
+			typeEncoder.isValid(vd.datatype, vd.value);
+			typeEncoder.writeValue(context, valueChannel, stringEncoder);
 		}
 	}
 
