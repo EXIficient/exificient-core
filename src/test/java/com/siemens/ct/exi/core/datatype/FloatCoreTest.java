@@ -41,6 +41,20 @@ public class FloatCoreTest extends AbstractCoreTestCase {
 		super(testName);
 	}
 
+	public void testFloatParseLexical() {
+		String[] valid = { "5", "+5", "5.", "5.0", "05", "50E-1", ".5E1",
+				"5.E0", "5e0", "0.5E+1", "+.05e+02" };
+		for (String s : valid) {
+			assertEquals(s, new FloatValue(5, 0), FloatValue.parse(s));
+		}
+		String[] invalid = { "", "+", "-", ".", "-.", "E", "E1", ".E1", "-E1",
+				"1E", "1E+", "1E-", "1E+-5", "1E-+5", "1E++5", "1E--5",
+				"1E5-", "1E5+", "1E1E1", "1E1.0", "1..0", "+-1", "--1", "1 0" };
+		for (String s : invalid) {
+			assertNull(s, FloatValue.parse(s));
+		}
+	}
+
 	public void testFloatType18_4() throws IOException {
 		float f = 18.4f; // 18.39999962
 		FloatValue fv = FloatValue.parse(f);

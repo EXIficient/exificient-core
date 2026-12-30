@@ -207,6 +207,10 @@ public class IntegerValue extends AbstractValue implements
 		// remove leading sign '+'
 		if (value.length() > 0 && value.charAt(0) == '+') {
 			value = value.substring(1);
+			if (value.length() > 0
+					&& (value.charAt(0) == '+' || value.charAt(0) == '-')) {
+				throw new NumberFormatException("More than one sign");
+			}
 		}
 		return value;
 	}
