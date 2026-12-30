@@ -195,7 +195,7 @@ public class EXIBodyDecoderInOrder extends AbstractEXIBodyDecoder {
 			int localNameID = attributeQNameContext.getLocalNameID();
 			if (localNameID == getXsiTypeContext().getLocalNameID()) {
 				decodeAttributeXsiTypeContent();
-			} else if (localNameID == getXsiTypeContext().getLocalNameID()
+			} else if (localNameID == getXsiNilContext().getLocalNameID()
 					&& getCurrentGrammar().isSchemaInformed()) {
 				decodeAttributeXsiNilStructure();
 			} else {

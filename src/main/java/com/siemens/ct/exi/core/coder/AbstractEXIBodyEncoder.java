@@ -926,6 +926,7 @@ public abstract class AbstractEXIBodyEncoder extends AbstractEXIBodyCoder
 							.getProduction(EventType.ATTRIBUTE_GENERIC);
 					if (ei != null) {
 						encode1stLevelEventCode(ei.getEventCode());
+						updateCurrentRule(ei.getNextGrammar());
 						// qname & prefix
 						RuntimeUriContext euc = encodeUri(
 								Constants.XML_SCHEMA_INSTANCE_NS_URI, channel);
@@ -1037,6 +1038,12 @@ public abstract class AbstractEXIBodyEncoder extends AbstractEXIBodyCoder
 			case XSI_TYPE:
 				this.insertXsiTypeAnyType();
 				currentGrammar = this.getCurrentGrammar();
+				if (Constants.XSI_NIL.equals(localName)
+						&& Constants.XML_SCHEMA_INSTANCE_NS_URI.equals(uri)) {
+					// the grammar is schema-informed now
+					encodeAttributeXsiNil(value, prefix);
+					return;
+				}
 				break;
 			case GHOST_PRODUCTION:
 			default:
