@@ -920,29 +920,13 @@ public abstract class AbstractEXIBodyEncoder extends AbstractEXIBodyCoder
 						encodeQNamePrefix(getXsiNilContext(), pfx, channel);
 					}
 
-					// encode nil value "content" as Boolean
-					if (preserveLexicalValues) {
-						// as string
-						typeEncoder.isValid(booleanDatatype, nil);
-						typeEncoder.writeValue(getXsiTypeContext(), channel,
-								stringEncoder);
-					} else {
-						// typed
-						channel.encodeBoolean(validNilValue);
-						// booleanDatatype.writeValue(null, channel,
-						// stringEncoder);
-					}
-
-					if (validNilValue) { // jump to typeEmpty
-						// update current rule
-						updateCurrentRule(((SchemaInformedFirstStartTagGrammar) siCurrentRule)
-								.getTypeEmpty());
-					}
+					encodeXsiNilValue(nil, validNilValue, siCurrentRule);
 				} else {
 					Production ei = currentGrammar
 							.getProduction(EventType.ATTRIBUTE_GENERIC);
 					if (ei != null) {
 						encode1stLevelEventCode(ei.getEventCode());
+						updateCurrentRule(ei.getNextGrammar());
 						// qname & prefix
 						RuntimeUriContext euc = encodeUri(
 								Constants.XML_SCHEMA_INSTANCE_NS_URI, channel);
@@ -951,25 +935,7 @@ public abstract class AbstractEXIBodyEncoder extends AbstractEXIBodyCoder
 							encodeQNamePrefix(getXsiNilContext(), pfx, channel);
 						}
 
-						// encode nil value "content" as Boolean
-						if (preserveLexicalValues) {
-							// as string
-							typeEncoder.isValid(booleanDatatype, nil);
-							// typeEncoder.writeValue(XSI_NIL, channel);
-							typeEncoder.writeValue(getXsiNilContext(), channel,
-									stringEncoder);
-						} else {
-							// typed
-							channel.encodeBoolean(validNilValue);
-							// booleanDatatype.writeValue(null, channel,
-							// stringEncoder);
-						}
-
-						if (validNilValue) { // jump to typeEmpty
-							// update current rule
-							updateCurrentRule(((SchemaInformedFirstStartTagGrammar) siCurrentRule)
-									.getTypeEmpty());
-						}
+						encodeXsiNilValue(nil, validNilValue, siCurrentRule);
 					} else {
 						throw new EXIException("Attribute xsi=nil='" + nil
 								+ "' cannot be encoded!");
@@ -991,7 +957,7 @@ public abstract class AbstractEXIBodyEncoder extends AbstractEXIBodyCoder
 
 				Datatype datatype = BuiltIn.getDefaultDatatype();
 				isTypeValid(datatype, nil);
-				this.writeValue(getXsiTypeContext());
+				this.writeValue(getXsiNilContext());
 			}
 		} else {
 			// encode as any other attribute
@@ -1000,6 +966,25 @@ public abstract class AbstractEXIBodyEncoder extends AbstractEXIBodyCoder
 		}
 
 		lastEvent = EventType.ATTRIBUTE_XSI_NIL;
+	}
+
+	/**
+	 * Encodes the value of an xsi:nil attribute, as string (lexical values) or
+	 * as Boolean, and moves to the grammar of the empty type if it is true
+	 */
+	private void encodeXsiNilValue(Value nil, boolean nilValue,
+			SchemaInformedGrammar grammar) throws EXIException, IOException {
+		if (preserveLexicalValues) {
+			typeEncoder.isValid(booleanDatatype, nil);
+			typeEncoder.writeValue(getXsiNilContext(), channel, stringEncoder);
+		} else {
+			channel.encodeBoolean(nilValue);
+		}
+
+		if (nilValue) {
+			updateCurrentRule(((SchemaInformedFirstStartTagGrammar) grammar)
+					.getTypeEmpty());
+		}
 	}
 
 	protected void encodeSchemaInvalidAttributeEventCode(int eventCode3)
@@ -1053,6 +1038,12 @@ public abstract class AbstractEXIBodyEncoder extends AbstractEXIBodyCoder
 			case XSI_TYPE:
 				this.insertXsiTypeAnyType();
 				currentGrammar = this.getCurrentGrammar();
+				if (Constants.XSI_NIL.equals(localName)
+						&& Constants.XML_SCHEMA_INSTANCE_NS_URI.equals(uri)) {
+					// the grammar is schema-informed now
+					encodeAttributeXsiNil(value, prefix);
+					return;
+				}
 				break;
 			case GHOST_PRODUCTION:
 			default:

@@ -30,6 +30,7 @@ import javax.xml.namespace.QName;
 
 import junit.framework.TestCase;
 
+import com.siemens.ct.exi.core.CodingMode;
 import com.siemens.ct.exi.core.Constants;
 import com.siemens.ct.exi.core.EXIBodyDecoder;
 import com.siemens.ct.exi.core.EXIBodyEncoder;
@@ -88,6 +89,91 @@ public class InsignificantXsiNilCoreTest extends TestCase {
 		assertXsiNilFalse(factory, true);
 	}
 
+	/**
+	 * The strings of xsi:nil and xsi:type are in local value partitions of
+	 * their own, for a Boolean value and for any other value.
+	 */
+	public void testLexicalValuePartitions() throws Exception {
+		CodingMode[] modes = { CodingMode.BIT_PACKED, CodingMode.BYTE_PACKED,
+				CodingMode.PRE_COMPRESSION, CodingMode.COMPRESSION };
+		for (CodingMode mode : modes) {
+			EXIFactory factory = createFactory();
+			factory.setCodingMode(mode);
+			factory.getFidelityOptions().setFidelity(
+					FidelityOptions.FEATURE_LEXICAL_VALUE, true);
+			assertXsiTypeAndNil(factory, "false");
+
+			factory.setFidelityOptions(FidelityOptions.createDefault());
+			factory.getFidelityOptions().setFidelity(
+					FidelityOptions.FEATURE_LEXICAL_VALUE, true);
+			assertXsiTypeAndNil(factory, "false");
+			assertXsiTypeAndNil(factory, "maybe");
+		}
+	}
+
+	/**
+	 * Round trip of
+	 * {@code <r xsi:type="t"><r xsi:nil="nil"><r xsi:nil="nil">a</r></r></r>}
+	 */
+	private static void assertXsiTypeAndNil(EXIFactory factory, String nil)
+			throws Exception {
+		ByteArrayOutputStream baos = new ByteArrayOutputStream();
+		EXIBodyEncoder encoder = factory.createEXIBodyEncoder();
+		encoder.setOutputStream(baos);
+		encoder.encodeStartDocument();
+		encoder.encodeStartElement("", "r", null);
+		encoder.encodeAttributeXsiType(new StringValue("t"), null);
+		encoder.encodeStartElement("", "r", null);
+		encoder.encodeAttributeXsiNil(new StringValue(nil), null);
+		encoder.encodeStartElement("", "r", null);
+		encoder.encodeAttributeXsiNil(new StringValue(nil), null);
+		encoder.encodeCharacters(new StringValue("a"));
+		encoder.encodeEndElement();
+		encoder.encodeEndElement();
+		encoder.encodeEndElement();
+		encoder.encodeEndDocument();
+		encoder.flush();
+
+		EXIBodyDecoder decoder = factory.createEXIBodyDecoder();
+		decoder.setInputStream(new ByteArrayInputStream(baos.toByteArray()));
+		StringBuilder values = new StringBuilder();
+		for (EventType next = decoder.next(); next != null; next = decoder
+				.next()) {
+			switch (next) {
+			case START_DOCUMENT:
+				decoder.decodeStartDocument();
+				break;
+			case START_ELEMENT:
+				decoder.decodeStartElement();
+				break;
+			case ATTRIBUTE_XSI_TYPE:
+				decoder.decodeAttributeXsiType();
+				values.append(decoder.getAttributeValue()).append(' ');
+				break;
+			case ATTRIBUTE_XSI_NIL:
+				decoder.decodeAttributeXsiNil();
+				values.append(decoder.getAttributeValue()).append(' ');
+				break;
+			case ATTRIBUTE_ANY_INVALID_VALUE:
+				decoder.decodeAttribute();
+				values.append(decoder.getAttributeValue()).append(' ');
+				break;
+			case CHARACTERS:
+				values.append(decoder.decodeCharacters());
+				break;
+			case END_ELEMENT:
+				decoder.decodeEndElement();
+				break;
+			case END_DOCUMENT:
+				decoder.decodeEndDocument();
+				break;
+			default:
+				fail("Unexpected event " + next);
+			}
+		}
+		assertEquals("t " + nil + " " + nil + " a", values.toString());
+	}
+
 	private static EXIFactory createFactory() {
 		EXIFactory factory = DefaultEXIFactory.newInstance();
 		factory.setGrammars(createGrammars());
@@ -132,7 +218,8 @@ public class InsignificantXsiNilCoreTest extends TestCase {
 
 	/**
 	 * Builds the strict grammars of
-	 * {@code <xs:element name="r" type="xs:string" nillable="true"/>}.
+	 * {@code <xs:element name="r" type="xs:string" nillable="true"/>}, which
+	 * can also have another r in place of the string.
 	 */
 	private static SchemaInformedGrammars createGrammars() {
 		QNameContext r = new QNameContext(0, 0, new QName("r"));
@@ -156,9 +243,11 @@ public class InsignificantXsiNilCoreTest extends TestCase {
 		SchemaInformedFirstStartTag start = new SchemaInformedFirstStartTag(end);
 		start.addProduction(new Characters(new StringDatatype(null)), end);
 		start.setNillable(true);
+		start.setTypeCastable(true);
 		start.setTypeEmpty(typeEmpty);
 		StartElement seR = new StartElement(r);
 		seR.setGrammar(start);
+		start.addProduction(seR, end);
 		r.setGlobalStartElement(seR);
 
 		DocEnd docEnd = new DocEnd("DocEnd");
