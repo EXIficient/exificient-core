@@ -152,11 +152,6 @@ public class FloatValue extends AbstractValue {
 					sMantissa = 0;
 					sExponent = 0;
 
-					// invalid floats
-					if (lenMantissa == 0) {
-						return null;
-					}
-
 					// parsing mantissa
 					for (int i = startMantissa; i < lenMantissa; i++) {
 						c = chars[i];
@@ -191,6 +186,11 @@ public class FloatValue extends AbstractValue {
 						}
 					}
 
+					// at least one digit
+					if (lenMantissa - startMantissa == (decPoint ? 1 : 0)) {
+						return null;
+					}
+
 					if (!negative) {
 						sMantissa = Math.negateExact(sMantissa);
 					}
@@ -198,7 +198,17 @@ public class FloatValue extends AbstractValue {
 					// parsing exponent
 					boolean negativeExp = false;
 					if (indexE != -1) {
-						for (int i = indexE + 1; i < chars.length; i++) {
+						int startExponent = indexE + 1;
+						if (startExponent < chars.length
+								&& ((c = chars[startExponent]) == '-' || c == '+')) {
+							negativeExp = c == '-';
+							startExponent++;
+						}
+						if (startExponent == chars.length) {
+							// no digits
+							return null;
+						}
+						for (int i = startExponent; i < chars.length; i++) {
 							c = chars[i];
 							switch (c) {
 							case '0':
@@ -214,15 +224,6 @@ public class FloatValue extends AbstractValue {
 								sExponent = Math.addExact(
 										Math.multiplyExact(sExponent, 10L),
 										c - '0');
-								break;
-							case '-':
-								if (negativeExp) {
-									// twice
-									return null;
-								}
-								negativeExp = true;
-								break;
-							case '+':
 								break;
 							default:
 								return null;

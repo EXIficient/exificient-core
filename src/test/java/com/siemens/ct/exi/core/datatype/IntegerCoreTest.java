@@ -38,6 +38,16 @@ public class IntegerCoreTest extends AbstractCoreTestCase {
 		super(testName);
 	}
 
+	public void testIntegerParseSign() {
+		assertEquals(IntegerValue.valueOf(5), IntegerValue.parse("+5"));
+		assertEquals(IntegerValue.valueOf(-5), IntegerValue.parse("-5"));
+		String[] invalid = { "", "+", "-", "++5", "+-5", "-+5", "--5",
+				"++1000000050", "+-1000000000000000005" };
+		for (String s : invalid) {
+			assertNull(s, IntegerValue.parse(s));
+		}
+	}
+
 	public void testInteger0() throws IOException {
 		// Bit
 		EncoderChannel bitEC = getBitEncoder();
