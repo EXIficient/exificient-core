@@ -530,9 +530,12 @@ public abstract class AbstractEXIBodyEncoder extends AbstractEXIBodyCoder
 					&& retVal == ProfileDisablingMechanism.NONE
 					&& learnedProductions >= this.maxBuiltInProductions) {
 				// bound reached
-				if (this.lastEvent == EventType.START_ELEMENT
-						|| this.lastEvent == EventType.NAMESPACE_DECLARATION) {
+				if ((this.lastEvent == EventType.START_ELEMENT || this.lastEvent == EventType.NAMESPACE_DECLARATION)
+						&& currGrammar.getGrammarType() == GrammarType.BUILT_IN_START_TAG_CONTENT
+						&& (!preserveLexicalValues || preservePrefix)) {
 					// First mean possible: Insert xsi:type
+					// Note: characters end the start tag but are no lastEvent
+					// Note: a lexical xsi:type value needs its prefix
 					retVal = ProfileDisablingMechanism.XSI_TYPE;
 				} else {
 					// Only 2nd mean possible: use ghost productions
@@ -840,7 +843,7 @@ public abstract class AbstractEXIBodyEncoder extends AbstractEXIBodyCoder
 			// so it can resolve only an unprefixed name in no namespace: a
 			// name it would resolve to another type is refused.
 			if (!preservePrefix
-					&& (qnamePrefix.length() > 0 || !Constants.XML_NULL_NS_URI
+					&& ((qnamePrefix != null && qnamePrefix.length() > 0) || !Constants.XML_NULL_NS_URI
 							.equals(qnameURI))) {
 				throw new EXIException(
 						"[EXI] xsi:type='"
