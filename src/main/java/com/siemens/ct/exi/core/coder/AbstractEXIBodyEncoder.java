@@ -531,8 +531,10 @@ public abstract class AbstractEXIBodyEncoder extends AbstractEXIBodyCoder
 					&& learnedProductions >= this.maxBuiltInProductions) {
 				// bound reached
 				if ((this.lastEvent == EventType.START_ELEMENT || this.lastEvent == EventType.NAMESPACE_DECLARATION)
+						&& currGrammar.getGrammarType() == GrammarType.BUILT_IN_START_TAG_CONTENT
 						&& (!preserveLexicalValues || preservePrefix)) {
 					// First mean possible: Insert xsi:type
+					// Note: characters end the start tag but are no lastEvent
 					// Note: a lexical xsi:type value needs its prefix
 					retVal = ProfileDisablingMechanism.XSI_TYPE;
 				} else {
