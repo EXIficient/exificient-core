@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2007-2018 Siemens AG
+ * Copyright (c) 2007-2027 Siemens AG
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -124,38 +124,35 @@ public abstract class AbstractBuiltInGrammar extends AbstractGrammar implements
 	}
 
 	public Production getProduction(EventType eventType) {
-		for (int i = 0; i < containers.size(); i++) {
+		for (int i = 0; i < getNumberOfUsableProductions(); i++) {
 			Production ei = containers.get(i);
 			if (ei.getEvent().isEventType(eventType)) {
-				if (!isExiProfilGhostNode(ei)) {
-					return ei;
-				}
+				return ei;
 			}
 		}
 
 		return null; // not found
 	}
 
-	private final boolean isExiProfilGhostNode(Production ei) {
-		if (stopLearningContainerSize == Constants.NOT_FOUND) {
-			// no learning-stop at all
-			return false;
-		} else {
-			return (ei.getEventCode() < (getNumberOfEvents() - this.stopLearningContainerSize));
-		}
+	/*
+	 * Note: productions learned after stopLearning() are at the end of the
+	 * list. They only keep the event codes right (EXI profile) and are never
+	 * used.
+	 */
+	private final int getNumberOfUsableProductions() {
+		return stopLearningContainerSize == Constants.NOT_FOUND ? containers
+				.size() : stopLearningContainerSize;
 	}
 
 	public Production getStartElementProduction(String namespaceURI,
 			String localName) {
-		for (int i = 0; i < containers.size(); i++) {
+		for (int i = 0; i < getNumberOfUsableProductions(); i++) {
 			Production ei = containers.get(i);
 			if (ei.getEvent().isEventType(EventType.START_ELEMENT)
 					&& checkQualifiedName(
 							((StartElement) ei.getEvent()).getQName(),
 							namespaceURI, localName)) {
-				if (!isExiProfilGhostNode(ei)) {
-					return ei;
-				}
+				return ei;
 			}
 		}
 		return null; // not found
@@ -167,15 +164,13 @@ public abstract class AbstractBuiltInGrammar extends AbstractGrammar implements
 
 	public Production getAttributeProduction(String namespaceURI,
 			String localName) {
-		for (int i = 0; i < containers.size(); i++) {
+		for (int i = 0; i < getNumberOfUsableProductions(); i++) {
 			Production ei = containers.get(i);
 			if (ei.getEvent().isEventType(EventType.ATTRIBUTE)
 					&& checkQualifiedName(
 							((Attribute) ei.getEvent()).getQName(),
 							namespaceURI, localName)) {
-				if (!isExiProfilGhostNode(ei)) {
-					return ei;
-				}
+				return ei;
 			}
 		}
 		return null; // not found
